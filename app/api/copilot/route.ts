@@ -1,3 +1,5 @@
+import { createClient } from "@supabase/supabase-js";
+import { supabaseUrl, supabaseSecretKey } from "@/lib/supabase-config";
 import { workspaceStore } from "@/lib/workspace-store";
 import { WorkspaceAccessError } from "@/lib/workspace";
 import { recommendations, redistribution } from "@/lib/response";
@@ -5,7 +7,7 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 const reply = (body: unknown, status = 200) => Response.json(body, {status, headers: {"Cache-Control":"no-store"}});
 const formatAt = (value: number | string | null | undefined) => { if (value == null) return null; const date = new Date(value); return Number.isFinite(date.getTime()) ? date.toLocaleString("en-IN", {timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"})+" IST" : null; };
-const limits = new Map<string, {at:number; count:number}>();
+
 export async function POST(req: Request) {
   try {
     if (req.headers.get("origin") !== new URL(req.url).origin) return reply({error:"Use the dashboard."},403);
@@ -29,12 +31,12 @@ export async function POST(req: Request) {
     const mode = input.mode as "demo" | "live";
     const actor = await workspaceStore.authorize(req, mode);
     const now = Date.now();
-    for (const [id, entry] of limits) if (now-entry.at >= 60000) limits.delete(id);
-    const entry = limits.get(actor.id) || {at:now,count:0};
-    if (entry.count >= 5) return reply({error:"Please wait a minute before asking again."},429);
-    entry.count++; limits.set(actor.id,entry);
     const key = process.env.GEMINI_API_KEY;
     if (!key) return reply({error:"Copilot API key is not configured."},503);
+    const db = createClient(supabaseUrl, supabaseSecretKey(), {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+    const {data:allowed,error:limitError} = await db.rpc("check_copilot_rate_limit",{p_user_id:actor.id});
+    if (limitError || typeof allowed !== "boolean") return reply({error:"Copilot usage checks temporarily unavailable."},503);
+    if (!allowed) return reply({error:"Copilot usage limit reached. Try again later."},429);
     const {state:s,revision} = await workspaceStore.read(mode);
     const context = {mode, revision, snapshotAt:formatAt(now), weatherAt:formatAt(s.weatherAt), weatherStatus:s.weatherStatus, seismicStatus:s.seismicStatus,
       incidents:s.incidents.filter(i=>i.status!=="Resolved").slice(0,100).map(i=>({id:i.id,district:i.district,kind:i.kind,severity:i.severity,people:i.people,status:i.status,at:formatAt(i.at)})),
