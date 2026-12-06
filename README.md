@@ -123,6 +123,7 @@ starts empty. Switch from the console header.
 2. **Create the tables.** In *SQL Editor*, run the files in `supabase/migrations/` in order:
    - `20261206000000_workspaces.sql`
    - `20261206000100_audit_and_timestamps.sql`
+   - `20261206000200_relational_tables.sql`
 
    (With the Supabase CLI: `supabase link` then `supabase db push`.) Tables are locked down with
    row-level security; only the server, using the secret key, can read or write them.
