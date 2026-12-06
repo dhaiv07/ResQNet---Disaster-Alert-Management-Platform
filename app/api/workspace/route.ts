@@ -1,0 +1,152 @@
+import { workspaceStore } from "@/lib/workspace-store";
+import { WorkspaceAccessError } from "@/lib/workspace";
+import { initial, MAX_ALERTS, type Bulletin, type Mode, type State } from "@/lib/response";
+import { applyAction } from "@/lib/actions";
+import { recordedEarthquakes } from "@/lib/seismic";
+import { officialWarnings } from "@/lib/weather";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+export const maxDuration = 60;
+
+const json = (body: unknown, status = 200) =>
+  Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
+const reply = (revision: number, state: State) =>
+  json({ revision, state, storage: workspaceStore.kind });
+
+function modeOf(req: Request): Mode {
+  return new URL(req.url).searchParams.get("mode") === "live" ? "live" : "demo";
+}
+async function read(mode: Mode) {
+  const { revision, state } = await workspaceStore.read(mode);
+  // Older exercise workspaces were created before the seismic sample existed.
+  if (mode === "demo" && !state.earthquakes) {
+    const sample = initial("demo", state.incidents.find((i) => i.id === "INC-208")?.at || Date.now());
+    state.earthquakes = sample.earthquakes;
+    state.seismicStatus = sample.seismicStatus;
+    state.incidents.push(sample.incidents.find((i) => i.id === "INC-EQ01")!);
+    state.teams.push(sample.teams.find((t) => t.id === "T9")!);
+  }
+  return { revision, state };
+}
+
+export async function GET(req: Request) {
+  try {
+    const mode = modeOf(req);
+    await workspaceStore.authorize(req, mode);
+    const { revision, state } = await read(mode);
+    return reply(revision, state);
+  } catch (error) {
+    if (error instanceof WorkspaceAccessError) return json({ error: error.message }, error.status);
+    console.error("[resqnet] workspace read failed", error);
+    return json({ error: "The shared workspace is temporarily unavailable." }, 503);
+  }
+}
+
+/** Pull NDMA SACHET bulletins and the USGS catalogue into the live workspace. */
+async function refreshFeeds(state: State, now: number) {
+  const [weather, seismic] = await Promise.allSettled([officialWarnings(now), recordedEarthquakes(now)]);
+  const alerts: Bulletin[] = [];
+  if (weather.status === "fulfilled") {
+    const known = new Set(state.warnings.map((w) => w.id));
+    const fresh = weather.value.filter((w) => !known.has(w.id) && w.level !== "Moderate");
+    if (fresh.length > 3)
+      alerts.push({
+        id: "weather-batch-" + now,
+        title: fresh.length + " new weather warnings",
+        body: "NDMA SACHET issued warnings for " + [...new Set(fresh.map((w) => w.district))].join(", ") + ".",
+        district: "All districts",
+        level: fresh.some((w) => w.level === "Critical") ? "Critical" : "High",
+        at: now,
+        kind: "weather",
+      });
+    else
+      for (const w of fresh)
+        alerts.push({
+          id: "weather-" + w.id,
+          title: "Weather warning · " + w.district,
+          body: w.title + " · " + w.source,
+          district: w.district === "Regional bulletin" ? "All districts" : w.district,
+          level: w.level,
+          at: now,
+          kind: "weather",
+        });
+    state.warnings = weather.value;
+    state.weatherStatus = "Connected to NDMA SACHET";
+  } else state.weatherStatus = "Feed unavailable. Last received bulletins are retained until expiry.";
+
+  if (seismic.status === "fulfilled") {
+    const known = new Set((state.earthquakes || []).map((e) => e.id));
+    // The very first catalogue check only establishes a baseline.
+    if (state.earthquakes)
+      for (const event of seismic.value)
+        if (!known.has(event.id) && event.at >= state.weatherAt)
+          alerts.push({
+            id: "seismic-" + event.id,
+            title: "Earthquake recorded in " + event.district,
+            body:
+              "USGS recorded magnitude " +
+              (event.mag ?? "unspecified") +
+              " at " +
+              new Date(event.at).toISOString() +
+              ". Check local impact reports.",
+            district: event.district,
+            at: now,
+            level: (event.mag ?? 0) >= 5 ? "Critical" : (event.mag ?? 0) >= 4 ? "High" : "Moderate",
+            kind: "seismic",
+          });
+    state.earthquakes = seismic.value;
+    state.seismicStatus = "Connected to the USGS earthquake catalogue.";
+  } else
+    state.seismicStatus =
+      "USGS feed unavailable. Showing previously received observations within the last seven days.";
+  state.alerts.unshift(...alerts);
+  state.alerts.length = Math.min(state.alerts.length, MAX_ALERTS);
+  state.weatherAt = now;
+}
+
+export async function POST(req: Request) {
+  if (!req.headers.get("content-type")?.includes("application/json"))
+    return json({ error: "Expected a JSON action." }, 415);
+  const origin = req.headers.get("origin");
+  if (origin && origin !== new URL(req.url).origin)
+    return json({ error: "Use the workspace to submit this action." }, 403);
+  const mode = modeOf(req);
+  try {
+    const actor = await workspaceStore.authorize(req, mode);
+    const raw = await req.text();
+    if (raw.length > 16384) return json({ error: "Action is too large." }, 413);
+    let input: unknown;
+    try {
+      input = JSON.parse(raw);
+    } catch {
+      return json({ error: "Invalid action." }, 400);
+    }
+    if (!input || typeof input !== "object" || Array.isArray(input)) return json({ error: "Invalid action." }, 400);
+    const action = input as Record<string, unknown>;
+    const { revision, state } = await read(mode);
+    if (action.revision !== revision)
+      return json({ error: "The workspace changed. Review the latest data and try again." }, 409);
+    const now = Date.now();
+    let result: unknown;
+    if (action.type === "weather") {
+      if (mode !== "live") return json({ error: "Official feeds are available in the live workspace." }, 400);
+      if (now - state.weatherAt < 300000) return reply(revision, state);
+      await refreshFeeds(state, now);
+    } else {
+      try {
+        result = applyAction(state, action, now);
+      } catch (e) {
+        return json({ error: e instanceof Error ? e.message : "Check the submitted details." }, 400);
+      }
+    }
+    if (!(await workspaceStore.save(mode, revision, state)))
+      return json({ error: "Another operator updated this workspace. Review and retry." }, 409);
+    if (action.type !== "weather") await workspaceStore.log(mode, actor, action).catch(() => undefined);
+    return json({ revision: revision + 1, state, storage: workspaceStore.kind, result });
+  } catch (error) {
+    if (error instanceof WorkspaceAccessError) return json({ error: error.message }, error.status);
+    console.error("[resqnet] workspace write failed", error);
+    return json({ error: "Could not save this change. Refresh the workspace and retry." }, 503);
+  }
+}
