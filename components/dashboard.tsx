@@ -35,6 +35,7 @@ import { Operations } from "./operations";
 import { WorkflowDialog, type Dialog } from "./workflow-dialog";
 import { ProfileMenu } from "./google-sign-in";
 import { ScenarioWalkthrough } from "./scenario-walkthrough";
+import { AiCopilot } from "./ai-copilot";
 const nav = [
   { name: "Overview", I: LayoutDashboard },
   { name: "Earthquake monitor", I: Activity },
@@ -489,6 +490,7 @@ export default function Dashboard({ start }: { start: number }) {
   );
   return (
     <div className="app-shell ops-red">
+      <AiCopilot key={mode} mode={mode} />
       <div className="main-shell">
         <header className="topbar">
           <div className="crumb">
