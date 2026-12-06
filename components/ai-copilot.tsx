@@ -1,10 +1,15 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { MessageSquare, X } from "lucide-react";
 import { browserAuth } from "../lib/browser-auth";
 import type { Mode } from "../lib/response";
+function Report({value}:{value:string}) {
+ return <div style={{overflowWrap:"anywhere"}}>{value.split("\n").map((line,i)=>{const heading=/^#{1,6}\s+/.test(line);const bullet=/^\s*[-*]\s+/.test(line);const content=line.replace(/^#{1,6}\s+|^\s*[-*]\s+/,"");const parts=content.split(/(\*\*[^*]+\*\*)/g).map((p,j)=>p.startsWith("**")&&p.endsWith("**")?<strong key={j}>{p.slice(2,-2)}</strong>:p);return <div key={i} style={{fontWeight:heading?700:400,paddingLeft:bullet?12:0,marginTop:heading?10:3,minHeight:line?0:8}}>{bullet?"• ":null}{parts}</div>})}</div>;
+}
 export function AiCopilot({mode}:{mode:Mode}) {
  const [open,setOpen]=useState(false),[question,setQuestion]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[messages,setMessages]=useState<{question:string;answer:string;at:string}[]>([]);
+ const scroll=useRef<HTMLDivElement>(null);
+ useEffect(()=>{if(scroll.current)scroll.current.scrollTop=scroll.current.scrollHeight;},[messages,busy,open]);
  async function ask(q:string) {
   if(busy||!q.trim())return;
   setBusy(true);setError("");
@@ -12,21 +17,23 @@ export function AiCopilot({mode}:{mode:Mode}) {
    const auth=await browserAuth();
    const session=auth ? (await auth.auth.getSession()).data.session : null;
    if(!session)throw Error("Sign in with Google to use the AI Copilot.");
-   const r=await fetch("/api/copilot",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({mode,question:q})});
+   const r=await fetch("/api/copilot",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({mode,question:q,history:messages.slice(-3).map(m=>({question:m.question.slice(0,1000),answer:m.answer.slice(0,1500)}))})});
    const data=await r.json();
    if(!r.ok)throw Error(data.error||"Copilot unavailable.");
    setMessages(m=>[...m,{question:q,answer:data.answer,at:data.snapshotAt}].slice(-10));setQuestion("");
   }catch(e){setError(e instanceof Error?e.message:"Copilot unavailable.");}finally{setBusy(false);}
  }
- return <div style={{position:"fixed",bottom:20,right:20,zIndex:1000,maxWidth:"calc(100vw - 40px)"}}>
- {open&&<section aria-label="AI disaster response copilot" style={{width:390,maxWidth:"100%",background:"#111827",color:"#f3f4f6",border:"1px solid #475569",borderRadius:12,padding:16,boxShadow:"0 12px 40px #0006",marginBottom:10}}>
- <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}><strong>ResQNet AI Copilot</strong><button className="icon-btn" aria-label="Close copilot" onClick={()=>setOpen(false)}><X size={18}/></button></div>
- <p style={{fontSize:12,color:"#cbd5e1"}}>{mode==="demo"?"Exercise — simulated data":"Live workspace — recorded data"} · AI advisory only. Verify with authorities. Do not enter personal information; questions and selected workspace data are sent to Gemini.</p>
- <div aria-live="polite" style={{maxHeight:"35vh",overflowY:"auto",whiteSpace:"pre-wrap",fontSize:13}}>
- {messages.map((m,i)=><div key={i} style={{borderTop:"1px solid #475569",padding:"10px 0"}}><strong>{m.question}</strong><p>{m.answer}</p><small>Snapshot: {m.at}</small></div>)}
- {busy&&<p>Analysing workspace…</p>}{error&&<p role="alert">{error}</p>}</div>
- <div style={{display:"flex",flexWrap:"wrap",gap:6,margin:"8px 0"}}>{["Summarize active incidents","Explain rescue priorities","Identify relief shortages"].map(q=><button key={q} className="btn" disabled={busy} onClick={()=>void ask(q)}>{q}</button>)}</div>
- <form onSubmit={e=>{e.preventDefault();void ask(question);}}><textarea aria-label="Ask ResQNet AI" placeholder="Ask about the workspace…" value={question} onChange={e=>setQuestion(e.target.value)} maxLength={1500} rows={2} style={{width:"100%",background:"#1e293b",color:"white",padding:8,border:"1px solid #64748b",borderRadius:6}}/><button className="btn primary" disabled={busy||!question.trim()} type="submit">Send</button></form>
+ return <div style={{position:"fixed",bottom:"max(12px, env(safe-area-inset-bottom))",right:12,zIndex:1000,maxWidth:"calc(100vw - 24px)"}}>
+ {open&&<section aria-label="AI disaster response copilot" style={{width:440,maxWidth:"100%",maxHeight:"calc(100dvh - 100px)",display:"flex",flexDirection:"column",background:"#fff",color:"#202124",border:"1px solid #d6d3d1",borderRadius:12,overflow:"hidden",boxShadow:"0 12px 40px #0003",marginBottom:8}}>
+ <div style={{background:"#b91c1c",color:"#fff",padding:12,display:"flex",justifyContent:"space-between",alignItems:"center",gap:8}}><strong>ResQNet AI Copilot</strong><button aria-label="Close copilot" onClick={()=>setOpen(false)} style={{background:"transparent",color:"#fff",border:0,cursor:"pointer"}}><X size={20}/></button></div>
+ <div style={{padding:"8px 12px",background:"#fff7ed",fontSize:11,color:"#78350f"}}><strong>{mode==="demo"?"EXERCISE · SIMULATED":"LIVE · RECORDED DATA"}</strong> · AI advisory only. Verify with authorities. Questions and selected workspace data go to Gemini. Do not enter personal information.</div>
+ <div style={{display:"flex",justifyContent:"space-between",padding:"6px 12px",borderBottom:"1px solid #e5e7eb",fontSize:12}}><span>Situation intelligence</span><button disabled={busy} onClick={()=>{setMessages([]);setError("");setQuestion("");}} style={{color:"#b91c1c",background:"white",border:0,cursor:"pointer"}}>Clear chat</button></div>
+ <div ref={scroll} aria-live="polite" style={{flex:1,minHeight:0,overflowY:"auto",fontSize:13,lineHeight:1.5,padding:12}}>
+ {!messages.length&&!busy&&<p>Ask about incidents, district risks, rescue priorities or relief supplies.</p>}
+ {messages.map((m,i)=><div key={i} style={{marginBottom:16}}><div style={{background:"#f3f4f6",padding:10,borderRadius:8,fontWeight:600,marginBottom:8}}>{m.question}</div><Report value={m.answer}/><div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,marginTop:8}}><small style={{color:"#57534e"}}>Snapshot: {new Date(m.at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})} IST</small><button onClick={()=>{void navigator.clipboard.writeText(m.answer).catch(()=>setError("Unable to copy response."));}} style={{background:"#fff",color:"#991b1b",border:"1px solid #ddd",borderRadius:4,padding:4}}>Copy</button></div></div>)}
+ {busy&&<p role="status" style={{color:"#991b1b"}}>Analysing workspace…</p>}{error&&<p role="alert" style={{color:"#991b1b"}}>{error}</p>}</div>
+ <div style={{display:"flex",gap:6,overflowX:"auto",padding:"8px 12px",borderTop:"1px solid #e5e7eb"}}>{["Generate situation report","Explain rescue priorities","Identify relief shortages","Assess district risk"].map(q=><button key={q} disabled={busy} onClick={()=>void ask(q)} style={{flexShrink:0,background:"#fff",color:"#991b1b",border:"1px solid #fecaca",borderRadius:6,padding:"6px 8px",fontSize:11,cursor:"pointer"}}>{q}</button>)}</div>
+ <form style={{padding:12,display:"flex",alignItems:"end",gap:8}} onSubmit={e=>{e.preventDefault();void ask(question);}}><textarea aria-label="Ask ResQNet AI" placeholder="Ask about the workspace…" value={question} onChange={e=>setQuestion(e.target.value)} maxLength={1500} rows={2} style={{flex:1,minWidth:0,background:"#fff",color:"#202124",padding:8,border:"1px solid #a8a29e",borderRadius:6,fontSize:14}}/><button disabled={busy||!question.trim()} type="submit" style={{background:"#b91c1c",color:"#fff",border:0,borderRadius:6,padding:10,opacity:busy||!question.trim()?0.5:1}}>Send</button></form>
  </section>}
  <button className="btn primary" aria-expanded={open} onClick={()=>setOpen(v=>!v)}><MessageSquare size={16}/> AI Copilot</button></div>;
 }
