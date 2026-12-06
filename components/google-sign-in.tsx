@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { User } from "@supabase/supabase-js";
-import { ChevronRight, LogOut, ShieldCheck, UserRound } from "lucide-react";
+import { ChevronRight, LogOut, UserRound } from "lucide-react";
 import { browserAuth } from "../lib/browser-auth";
 
 /* ------------------------------------------------------------------ */
@@ -194,12 +194,6 @@ export function ProfileMenu({
           {notice && (
             <p className="profile-notice" role="status">
               {notice}
-            </p>
-          )}
-          {user && !coordinator && (
-            <p className="profile-hint">
-              <ShieldCheck />
-              The live workspace needs the coordinator role.
             </p>
           )}
           <div className="profile-sep" />

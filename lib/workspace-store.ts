@@ -23,20 +23,14 @@ function database() {
 
 const supabaseStore: WorkspaceStore = {
   kind: "supabase",
-  async authorize(request, mode) {
+  async authorize(request) {
     const token = request.headers.get("authorization")?.match(/^Bearer (\S+)$/i)?.[1];
-    // Anyone may read the exercise workspace.
-    if (mode === "demo" && request.method === "GET" && !token) return { id: "anonymous", email: null };
+    // Anyone may read either workspace; making changes requires signing in.
+    if (request.method === "GET" && !token) return { id: "anonymous", email: null };
     if (!token) throw new WorkspaceAccessError(401, "Sign in with Google to make changes in this workspace.");
     const { data, error } = await database().auth.getUser(token);
     if (error && (!error.status || error.status >= 500)) throw error;
     if (error || !data.user) throw new WorkspaceAccessError(401, "Your session expired. Sign in again.");
-    if (mode === "live" && data.user.app_metadata?.resqnet_role !== "coordinator") {
-      throw new WorkspaceAccessError(
-        403,
-        "Your account needs coordinator access to open the live workspace. Ask an administrator to grant the coordinator role.",
-      );
-    }
     return { id: data.user.id, email: data.user.email ?? null };
   },
   async read(mode) {
