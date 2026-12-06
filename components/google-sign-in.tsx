@@ -52,7 +52,7 @@ export function useAuthUser() {
 const notConnected =
   "Google sign-in is ready but not connected yet. Add your Supabase URL and publishable key to .env.local (or the Vercel environment variables) and enable the Google provider in Supabase. Until then you can keep using the local workspace.";
 
-async function signInWithGoogle() {
+export async function signInWithGoogle() {
   const client = await browserAuth();
   if (!client) throw Error(notConnected);
   const { error } = await client.auth.signInWithOAuth({

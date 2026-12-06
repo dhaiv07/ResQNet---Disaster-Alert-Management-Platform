@@ -162,7 +162,7 @@ export function initial(mode: Mode, now: number): State {
       "Srinagar",
       "Flood",
       "Critical",
-      180,
+      150,
       18,
       "Water has entered riverside homes. Residents have requested boat evacuation and dry food.",
     ],
@@ -335,7 +335,7 @@ export function initial(mode: Mode, now: number): State {
   s.weatherStatus = "Illustrative weather bulletins for this exercise.";
   s.alerts = (
     [
-      ["Critical flood report · Srinagar", "Flash flooding · 180 people affected. Residents have requested boat evacuation.", "Srinagar", "Critical", 18, "incident"],
+      ["Critical flood report · Srinagar", "Flash flooding · 150 people affected. Residents have requested boat evacuation.", "Srinagar", "Critical", 18, "incident"],
       ["Critical landslide report · Ramban", "Hillside collapse · 95 people affected. A technical rescue team is requested.", "Ramban", "Critical", 32, "incident"],
       ["Weather warning · Srinagar", "Heavy rainfall · Exercise bulletin", "Srinagar", "Critical", 60, "weather"],
       ["Relief shortfall · Srinagar", "Srinagar needs 260 more food kits. Surplus can be redirected from Baramulla, Rajouri and Jammu.", "Srinagar", "High", 75, "relief"],

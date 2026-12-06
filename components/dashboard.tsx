@@ -34,6 +34,7 @@ import { SituationMap, type MapLayer } from "./situation-map";
 import { Operations } from "./operations";
 import { WorkflowDialog, type Dialog } from "./workflow-dialog";
 import { ProfileMenu } from "./google-sign-in";
+import { ScenarioWalkthrough } from "./scenario-walkthrough";
 const nav = [
   { name: "Overview", I: LayoutDashboard },
   { name: "Earthquake monitor", I: Activity },
@@ -85,7 +86,8 @@ export default function Dashboard({ start }: { start: number }) {
     [storage, setStorage] = useState<StorageKind | null>(null),
     [syncedAt, setSyncedAt] = useState(0),
     [locateKey, setLocateKey] = useState(0),
-    [dismissedNear, setDismissedNear] = useState<string>("");
+    [dismissedNear, setDismissedNear] = useState<string>(""),
+    [workflowOpen, setWorkflowOpen] = useState(false);
   const modeRef = useRef(mode);
   const snapshot = useRef(snap);
   const locking = useRef(false);
@@ -578,6 +580,13 @@ export default function Dashboard({ start }: { start: number }) {
               )}
             </div>
             <div className="heading-actions">
+              <button
+                className={"btn" + (workflowOpen ? " active-toggle" : "")}
+                onClick={() => setWorkflowOpen((v) => !v)}
+              >
+                <Waypoints size={16} />
+                {workflowOpen ? "Hide workflow" : "5-step workflow"}
+              </button>
               <button className="btn locate" title="Get current location" onClick={locate}>
                 <LocateFixed size={16} />
                 Locate me
@@ -591,6 +600,21 @@ export default function Dashboard({ start }: { start: number }) {
               </button>
             </div>
           </div>
+          {workflowOpen && (
+            <ScenarioWalkthrough
+              s={s}
+              now={now}
+              mode={mode}
+              storage={storage}
+              filter={filter}
+              setFilter={setFilter}
+              open={open}
+              go={go}
+              act={act}
+              working={working}
+              close={() => setWorkflowOpen(false)}
+            />
+          )}
           {view === "Overview" ? (
             <>
               <StatusStrip s={s} now={now} go={go} />

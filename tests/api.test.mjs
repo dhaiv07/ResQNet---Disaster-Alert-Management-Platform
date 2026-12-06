@@ -97,3 +97,38 @@ test("approving all proposed transfers clears every matched shortfall", async (t
   const after = await (await fetch(BASE + "/api/recommendations?mode=demo", { cache: "no-store" })).json();
   assert.equal(after.relief.transfers.length, 0);
 });
+
+test("end-to-end 5-step workflow runs for any district in exercise mode", async (t) => {
+  if (!reachable) return t.skip("server not running at " + BASE);
+  const reset = await post({ type: "reset-demo" });
+  assert.equal(reset.status, 200, reset.body.error);
+
+  const sim = await post({ type: "simulate-district", district: "Bandipora" });
+  assert.equal(sim.status, 200, sim.body.error);
+  const incidentId = sim.body.result.incident;
+  assert.ok(incidentId);
+
+  const plan = await (await fetch(BASE + "/api/recommendations?mode=demo", { cache: "no-store" })).json();
+  const dispatch = plan.dispatch.find((d) => d.incident.id === incidentId);
+  assert.ok(dispatch?.team, "expected a recommended team for Bandipora");
+  assert.ok(dispatch.score > 0, "expected positive priority score");
+
+  const move = plan.relief.transfers.find((m) => m.to === "Bandipora");
+  assert.ok(move, "expected a recommended relief transfer into Bandipora");
+
+  const transferred = await post({
+    type: "transfer",
+    from: move.from,
+    to: move.to,
+    good: move.good,
+    qty: move.qty,
+  });
+  assert.equal(transferred.status, 200, transferred.body.error);
+
+  const assigned = await post({
+    type: "assign",
+    incident: incidentId,
+    team: dispatch.team.id,
+  });
+  assert.equal(assigned.status, 200, assigned.body.error);
+});

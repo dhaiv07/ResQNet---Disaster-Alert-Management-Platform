@@ -11,10 +11,21 @@ import {
   score,
   type Category,
   type Good,
+  type Level,
   type Move,
   type State,
 } from "../lib/response";
 import { Badge, Place, dateTime } from "./shared";
+export type ReportPrefill = {
+  title?: string;
+  district?: string;
+  kind?: Category;
+  severity?: Level;
+  people?: number;
+  details?: string;
+  lat?: number;
+  lon?: number;
+};
 export type Dialog = {
   type:
     | "report"
@@ -31,6 +42,7 @@ export type Dialog = {
   kind?: Category;
   good?: Good;
   move?: Move;
+  prefill?: ReportPrefill;
 };
 export type Action = (
   a: Record<string, unknown>,
@@ -104,14 +116,25 @@ export function WorkflowDialog({
     return () => d?.close();
   }, []);
   const [d, setD] = useState(
-      m.district ||
+      m.prefill?.district ||
+        m.district ||
         (m.type === "report" && fix?.district) ||
         (district === "All districts" ? "Srinagar" : district),
     ),
     [g, setG] = useState<Good>(m.good || "Food kits"),
     // Attach the device position to a report when it lies inside a mapped district.
     [attached, setAttached] = useState<DeviceFix | null>(
-      m.type === "report" && fix?.district && !m.district ? fix : null,
+      m.type === "report" && m.prefill?.lat !== undefined && m.prefill?.lon !== undefined
+        ? {
+            latitude: m.prefill.lat,
+            longitude: m.prefill.lon,
+            accuracy: 25,
+            district: m.prefill.district || "Srinagar",
+            at: now,
+          }
+        : m.type === "report" && fix?.district && !m.district && !m.prefill?.district
+          ? fix
+          : null,
     );
 
   const i = s.incidents.find((i) => i.id === m.id),
@@ -210,9 +233,15 @@ export function WorkflowDialog({
       </select>
     </Field>
   );
-  const titleField = (label: string, placeholder: string) => (
+  const titleField = (label: string, placeholder: string, defaultValue?: string) => (
     <Field label={label}>
-      <input name="title" required maxLength={80} placeholder={placeholder} />
+      <input
+        name="title"
+        required
+        maxLength={80}
+        placeholder={placeholder}
+        defaultValue={defaultValue}
+      />
     </Field>
   );
   const buttons = (label: string) => (
@@ -482,11 +511,12 @@ export function WorkflowDialog({
                 {titleField(
                   "Incident title",
                   "e.g. Flooded homes near the river",
+                  m.prefill?.title,
                 )}
                 <div className="form-row">
                   {districtField}
                   <Field label="Incident type">
-                    <select name="kind" defaultValue={m.kind || "Flood"}>
+                    <select name="kind" defaultValue={m.prefill?.kind || m.kind || "Flood"}>
                       <Options values={categories} />
                     </select>
                   </Field>
@@ -530,7 +560,7 @@ export function WorkflowDialog({
                 </div>
                 <div className="form-row">
                   <Field label="Severity">
-                    <select name="severity" defaultValue="High">
+                    <select name="severity" defaultValue={m.prefill?.severity || "High"}>
                       <Options values={levels} />
                     </select>
                   </Field>
@@ -542,6 +572,7 @@ export function WorkflowDialog({
                       min="0"
                       max="10000000"
                       placeholder="Estimated count"
+                      defaultValue={m.prefill?.people}
                     />
                   </Field>
                 </div>
@@ -552,6 +583,7 @@ export function WorkflowDialog({
                     maxLength={600}
                     rows={3}
                     placeholder="Describe the situation and assistance needed."
+                    defaultValue={m.prefill?.details}
                   />
                 </Field>
               </>

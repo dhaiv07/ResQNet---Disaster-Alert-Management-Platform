@@ -2,6 +2,7 @@ import { workspaceStore } from "@/lib/workspace-store";
 import { WorkspaceAccessError } from "@/lib/workspace";
 import { initial, MAX_ALERTS, type Bulletin, type Mode, type State } from "@/lib/response";
 import { applyAction } from "@/lib/actions";
+import { resetDemoState, simulateDistrictScenario } from "@/lib/demo-scenario";
 import { recordedEarthquakes } from "@/lib/seismic";
 import { officialWarnings } from "@/lib/weather";
 
@@ -128,22 +129,33 @@ export async function POST(req: Request) {
     if (action.revision !== revision)
       return json({ error: "The workspace changed. Review the latest data and try again." }, 409);
     const now = Date.now();
+    let nextState = state;
     let result: unknown;
     if (action.type === "weather") {
       if (mode !== "live") return json({ error: "Official feeds are available in the live workspace." }, 400);
-      if (now - state.weatherAt < 300000) return reply(revision, state);
-      await refreshFeeds(state, now);
+      if (now - nextState.weatherAt < 300000) return reply(revision, nextState);
+      await refreshFeeds(nextState, now);
+    } else if (action.type === "reset-demo") {
+      if (mode !== "demo") return json({ error: "Only the exercise workspace can be reset." }, 400);
+      nextState = resetDemoState(now, Boolean(action.clean));
+    } else if (action.type === "simulate-district") {
+      if (mode !== "demo") return json({ error: "Simulations are only available in the exercise workspace." }, 400);
+      try {
+        result = simulateDistrictScenario(nextState, action.district, now);
+      } catch (e) {
+        return json({ error: e instanceof Error ? e.message : "Choose a valid district." }, 400);
+      }
     } else {
       try {
-        result = applyAction(state, action, now);
+        result = applyAction(nextState, action, now);
       } catch (e) {
         return json({ error: e instanceof Error ? e.message : "Check the submitted details." }, 400);
       }
     }
-    if (!(await workspaceStore.save(mode, revision, state)))
+    if (!(await workspaceStore.save(mode, revision, nextState)))
       return json({ error: "Another operator updated this workspace. Review and retry." }, 409);
     if (action.type !== "weather") await workspaceStore.log(mode, actor, action).catch(() => undefined);
-    return json({ revision: revision + 1, state, storage: workspaceStore.kind, result });
+    return json({ revision: revision + 1, state: nextState, storage: workspaceStore.kind, result });
   } catch (error) {
     if (error instanceof WorkspaceAccessError) return json({ error: error.message }, error.status);
     console.error("[resqnet] workspace write failed", error);
