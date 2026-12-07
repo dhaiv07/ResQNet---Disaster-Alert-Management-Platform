@@ -4,6 +4,7 @@ import "leaflet/dist/leaflet.css";
 import "./globals.css";
 import "./portal.css";
 import "./console.css";
+import "./enterprise.css";
 import { SiteHeader } from "../components/site-header";
 
 const heading = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--resq-heading", display: "swap" });
