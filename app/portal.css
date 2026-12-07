@@ -5,9 +5,9 @@
   font-display: swap;
 }
 :root {
-  --relay-red: #ed0000;
+  --relay-red: #145e55;
   --portal-pad: clamp(22px, 2.7vw, 52px);
-  --blue: #d90712;
+  --blue: #145e55;
 }
 body {
   font-family: Manrope, Arial, "Segoe UI", sans-serif;
@@ -17,7 +17,7 @@ body {
 .portal-main,
 .credits {
   font-family: Manrope, Arial, sans-serif;
-  color: #080809;
+  color: #182c29;
 }
 .mast-top,
 .site-nav {
@@ -31,7 +31,7 @@ body {
   gap: 22px;
   min-height: clamp(44px, 3.65vw, 70px);
   padding: 12px 50px;
-  background: #ec0000;
+  background: #123e39;
   color: #fff;
   text-align: center;
   font-weight: 760;
@@ -105,10 +105,10 @@ body {
   white-space: nowrap;
   padding: 0 2px;
   letter-spacing: -0.35px;
-  color: #0d0d0e;
+  color: #182c29;
 }
 .site-nav nav button.active {
-  color: #d00000;
+  color: #145e55;
 }
 .site-nav nav button.active:after {
   content: "";
@@ -117,7 +117,7 @@ body {
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(90deg, #ef0018, #2e30ff);
+  background: linear-gradient(90deg, #24756a, #658a79);
 }
 .site-nav nav button.active svg {
   transform: rotate(180deg);
@@ -204,13 +204,13 @@ body {
 .red-action,
 .portal-main .red-action,
 .credits .red-action {
-  background: #eb0000;
+  background: #145e55;
   color: white;
 }
 .site-nav a.red-action:hover,
 .portal-main .red-action:hover,
 .credits .red-action:hover {
-  background: #c90000;
+  background: #104940;
 }
 .outline-action {
   border-color: currentColor;
@@ -232,7 +232,7 @@ body {
   left: clamp(18px, 11vw, 220px);
   right: var(--portal-pad);
   padding: clamp(12px, 1.15vw, 22px);
-  background: #f7f7f7;
+  background: #f4f5f0;
   border: 1px solid #dedede;
   box-shadow: 0 22px 34px #0002;
   max-height: 72vh;
@@ -253,7 +253,7 @@ body {
   font-weight: 700;
 }
 .mega-title > svg {
-  color: #e60000;
+  color: #145e55;
 }
 .mega-title button,
 .portal-search button {
@@ -277,7 +277,7 @@ body {
 }
 .mega-grid a:hover strong,
 .result-links a:hover {
-  color: #d80000;
+  color: #145e55;
 }
 .district-mega .mega-grid {
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -307,7 +307,7 @@ body {
 .portal-main {
   max-width: none;
   padding: 0;
-  background: #f7f7f7;
+  background: #f4f5f0;
   overflow: clip;
 }
 .hero {
@@ -320,11 +320,11 @@ body {
   background:
     radial-gradient(
       ellipse at 62% -26%,
-      #ff1828 0%,
-      #ed0010 30%,
+      #3c756a 0%,
+      #27594f 30%,
       transparent 71%
     ),
-    linear-gradient(115deg, #2f0001 1%, #820007 36%, #db0011 76%, #ad0010 100%);
+    linear-gradient(115deg, #0c2424 1%, #193d39 36%, #28554b 76%, #183b38 100%);
   overflow: hidden;
 }
 .hero:before {
@@ -333,8 +333,8 @@ body {
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(0deg, #020304ed 0%, #03010287 26%, transparent 82%),
-    radial-gradient(ellipse at 0 105%, #075252 0%, #001c21 6%, transparent 32%);
+    linear-gradient(0deg, #0a1b1bed 0%, #10272587 26%, transparent 82%),
+    radial-gradient(ellipse at 0 105%, #365e51 0%, #102c29 6%, transparent 32%);
 }
 .hero-ribs {
   position: absolute;
@@ -352,21 +352,21 @@ body {
   transform: rotate(9deg);
   background: linear-gradient(
     95deg,
-    #3d00024a 0%,
-    #4800000a 39%,
+    #0c29264a 0%,
+    #123a330a 39%,
     transparent 60%
   );
-  box-shadow: inset 2px 0 1px #ef12180b;
+  box-shadow: inset 2px 0 1px #a4c3a50b;
 }
 .hero-1 {
   background:
-    radial-gradient(ellipse at 80% 0, #e00016, transparent 58%),
-    linear-gradient(110deg, #07090e, #2d080e);
+    radial-gradient(ellipse at 80% 0, #386c61, transparent 58%),
+    linear-gradient(110deg, #101f20, #213e38);
 }
 .hero-2 {
   background:
-    radial-gradient(ellipse at 70% -15%, #e73639, transparent 62%),
-    linear-gradient(125deg, #300106, #930211 75%, #390714);
+    radial-gradient(ellipse at 70% -15%, #608573, transparent 62%),
+    linear-gradient(125deg, #142c2b, #365d51 75%, #132f2c);
 }
 .hero-content {
   width: 100%;
@@ -504,11 +504,11 @@ body {
 .feature-select .chosen {
   background:
     linear-gradient(white, white) padding-box,
-    linear-gradient(120deg, #fb0010, #503bf0) border-box;
+    linear-gradient(120deg, #24756a, #658a79) border-box;
 }
 .feature-select svg,
 .red-kicker {
-  color: #e60000;
+  color: #145e55;
 }
 .feature-split,
 .story-split {
@@ -557,7 +557,7 @@ body {
   line-height: 1.5;
 }
 .feature-copy li svg {
-  color: #ed0000;
+  color: #145e55;
   margin-top: 1px;
 }
 .action-row {
@@ -731,7 +731,7 @@ body {
   position: absolute;
   right: 20%;
   bottom: 22%;
-  color: #e21420;
+  color: #24756a;
   width: 30%;
   height: 28%;
   stroke-width: 3;
@@ -764,8 +764,8 @@ body {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 50% 50%, #eb0202 1px, #0000 2px) 0 0/5px 5px,
-    linear-gradient(#41031499, #04040588),
+    radial-gradient(circle at 50% 50%, #78a795 1px, #0000 2px) 0 0/5px 5px,
+    linear-gradient(#1d483999, #04040588),
     url("/map/terrain.webp") center / cover;
   background-blend-mode: screen, multiply, luminosity;
 }
@@ -774,7 +774,7 @@ body {
   width: 52%;
   color: white;
   stroke-width: 1.05;
-  filter: drop-shadow(0 3px 5px #1b0203);
+  filter: drop-shadow(0 3px 5px #102c29);
 }
 .resource-copy {
   padding: clamp(20px, 2.1vw, 40px);
@@ -792,7 +792,7 @@ body {
 .resource-copy i {
   width: 100%;
   height: 2px;
-  background: linear-gradient(90deg, #f20013, #4141c7);
+  background: linear-gradient(90deg, #24756a, #658a79);
   margin: clamp(20px, 1.68vw, 32px) 0;
 }
 .resource-copy p {
@@ -807,7 +807,7 @@ body {
 .bottom-cta {
   margin-top: clamp(55px, 6vw, 115px);
   padding: clamp(50px, 5vw, 98px) var(--portal-pad);
-  background: linear-gradient(105deg, #390000, #740000 62%, #af0000);
+  background: linear-gradient(105deg, #112e2b, #19453d 62%, #28594b);
   color: white;
   text-align: center;
 }
@@ -826,7 +826,7 @@ body {
   background: white;
   margin: 0;
   padding: clamp(40px, 4vw, 80px) var(--portal-pad);
-  color: #080809;
+  color: #182c29;
 }
 .footer-brand {
   display: flex;
@@ -873,7 +873,7 @@ body {
 }
 .ops-red {
   --ink: #101013;
-  --bg: #f7f7f7;
+  --bg: #f4f5f0;
   --blue: #df0010;
   --line: #e4e4e4;
   background: var(--bg);
@@ -903,18 +903,18 @@ body {
 .ops-red .eyebrow,
 .ops-red .text-btn,
 .ops-red .queue-all {
-  color: #bd1018;
+  color: #145e55;
 }
 .ops-red .eyebrow i {
-  background: #d7101b;
+  background: #24756a;
 }
 .ops-red .primary:hover {
-  background: #c20000;
-  border-color: #c20000;
+  background: #104940;
+  border-color: #104940;
 }
 .ops-red .score-cell u,
 .ops-red .factor-list u {
-  background: #bc202b;
+  background: #24756a;
 }
 .ops-red .page-heading h1 {
   font-weight: 780;
@@ -1325,7 +1325,7 @@ body {
   height: 17px;
 }
 .profile-button[aria-expanded="true"] {
-  outline: 2px solid #c8102e33;
+  outline: 2px solid #145e5533;
   outline-offset: 2px;
   border-radius: 50%;
 }
