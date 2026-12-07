@@ -188,8 +188,8 @@ export function SiteHeader() {
       <div className="mast-top rq-enterprise-mast">
         {banner && (
           <div className="newsbar">
-            <span><i className="rq-announcement-dot" aria-hidden="true"/>Earthquake response across Jammu &amp; Kashmir.</span>
-            <a href={paths.quakes}>Explore the monitor <ArrowRight size={13}/></a>
+            <span><i className="rq-announcement-dot" aria-hidden="true"/>Disaster response across Jammu &amp; Kashmir.</span>
+            <a href={paths.map}>Explore the situation map <ArrowRight size={13}/></a>
             <button aria-label="Dismiss announcement" onClick={() => b(false)}>
               <X />
             </button>
