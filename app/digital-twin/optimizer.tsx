@@ -10,7 +10,7 @@ export default function Optimizer({config,onApply}:{config:Config;onApply:(c:Con
  const key=JSON.stringify([hazardKey,limits]);
  const stale=runKey!==key;
  useEffect(()=>()=>{token.current++},[]);
- function change(k:keyof StrategyLimits,v:number){token.current++;setBusy(false);setLimits(p=>({...p,[k]:v}));setProgress("");setError("");}
+ function change(k:keyof StrategyLimits,v:number){token.current++;setBusy(false);setLimits(p=>{const next={...p,[k]:v};if(k==="minDelay")next.maxDelay=Math.max(next.maxDelay,v);if(k==="maxDelay")next.minDelay=Math.min(next.minDelay,v);return next;});setProgress("");setError("");}
  async function run(){
   const id=++token.current;setBusy(true);setError("");setResults([]);setRunKey(key);setProgress("Preparing candidate strategies…");
   try{
@@ -32,6 +32,7 @@ export default function Optimizer({config,onApply}:{config:Config;onApply:(c:Con
  <div className={styles.split}><div><span className={styles.kicker}>SIMULATION / OPTIMIZATION</span><h2>Disaster strategy optimizer</h2></div><span className={styles.optimizerTag}>Grid search</span></div>
  <p>Compare response plans for the applied hazard: <strong>{config.hazard} · {config.district} · intensity {config.intensity} · reach {config.reach} km.</strong> Apply scenario changes above before searching.</p>
  <div className={styles.optimizerInputs}>{fields.map(([k,label,min,max,step])=><label key={k}><span>{label}<b>{limits[k]}</b></span><input type="range" min={min} max={max} step={step} value={limits[k]} onChange={e=>change(k,Number(e.target.value))}/></label>)}</div>
+ <small>Response time sliders stay linked: moving either endpoint past the other adjusts the other endpoint automatically.</small>
  <details><summary>How budget and ranking work</summary><p>Budget points = rescue teams + starting stock percentage / 25 + (12 − response delay in hours). This is an illustrative resource trade-off, not money or actual procurement cost. The search samples team counts in steps of four starting at one, stock in steps of 50 percentage points starting at 25%, and delay in three-hour steps starting at the earliest response, including each upper bound. It filters out candidates above the budget and ranks by most people in completed exercise cohorts at hour 24, then fewest unmet kits, then lowest budget points. A Pareto-efficient strategy is not beaten on all three objectives (with at least one strict improvement) by another sampled strategy. Results are optimal only within this sampled grid.</p></details>
  <div className={styles.actions}><button className={styles.primary} disabled={busy} onClick={()=>void run()}>{busy?"Evaluating strategies…":"Optimize response strategy"}</button>{busy&&<button className={styles.secondary} onClick={()=>{token.current++;setBusy(false);setProgress("Search cancelled.");}}>Cancel</button>}</div>
  {progress&&<p role="status">{progress}</p>}{error&&<p role="alert" className={styles.optimizerError}>{error}</p>}
