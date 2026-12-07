@@ -115,7 +115,7 @@ function Radar({compact=false}:{compact?:boolean}) {
  const nodes=Object.entries(locations).map(([name,[lat,lon]])=>({name,x:80+(lon-74)*220,y:55+(34.6-lat)*180}));
  const center=nodes.find(n=>n.name==="Srinagar")!;
  return <svg className="rq-radar" viewBox="0 0 560 500" role="img" aria-label="Schematic network of 20 district headquarters, not a live hazard map">
- <defs><radialGradient id={compact?"radar-small":"radar-main"}><stop stopColor="#e96336" stopOpacity=".16"/><stop offset="1" stopColor="#e96336" stopOpacity="0"/></radialGradient></defs>
+ <defs><radialGradient id={compact?"radar-small":"radar-main"}><stop stopColor="#79c7ad" stopOpacity=".16"/><stop offset="1" stopColor="#79c7ad" stopOpacity="0"/></radialGradient></defs>
  <rect width="560" height="500" fill={`url(#${compact?"radar-small":"radar-main"})`}/>
  <g fill="none" stroke="currentColor" opacity=".18">{[75,145,215].map(n=><circle key={n} cx="280" cy="250" r={n}/>)}<path d="M280 20v460M40 250h480"/></g>
  <g stroke="currentColor" opacity=".35">{nodes.filter(n=>n!==center).map(n=><line key={n.name} x1={center.x} y1={center.y} x2={n.x} y2={n.y}/>)}</g>
