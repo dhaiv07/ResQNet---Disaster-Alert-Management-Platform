@@ -3,14 +3,14 @@
 /* Loaded after globals.css and portal.css; scoped to .ops-red.        */
 /* ================================================================== */
 .ops-red {
-  --bg: #eeede8;
+  --bg: #edf0eb;
   --paper: #ffffff;
-  --ink: #16181d;
-  --muted: #5d636d;
-  --faint: #8a8f98;
-  --line: #d6d4cc;
-  --rule: #e8e6e0;
-  --tint: #f8f7f3;
+  --ink: #1b302d;
+  --muted: #53635f;
+  --faint: #7c8983;
+  --line: #ced7ce;
+  --rule: #e0e6df;
+  --tint: #f6f8f3;
   --crit: #c8102e;
   --high: #c76a08;
   --mod: #2d659d;
@@ -181,14 +181,14 @@
 }
 .ops-red .primary,
 .ops-red .btn.primary {
-  background: var(--crit);
-  border-color: var(--crit);
+  background: #145e55;
+  border-color: #145e55;
   color: white;
   box-shadow: none;
 }
 .ops-red .primary:hover {
-  background: #a10c25;
-  border-color: #a10c25;
+  background: #104940;
+  border-color: #104940;
 }
 .ops-red .text-btn {
   display: inline-flex;
@@ -202,7 +202,7 @@
   padding: 2px 0;
 }
 .ops-red .text-btn:hover {
-  color: var(--crit);
+  color: #145e55;
 }
 
 /* ---------- panels ---------- */
@@ -336,7 +336,7 @@
   background: var(--tint);
 }
 .status-strip > button:hover .ss-label {
-  color: var(--crit);
+  color: #145e55;
 }
 .ss-label {
   font-size: 12px;
@@ -489,7 +489,7 @@
   margin-top: auto;
 }
 .panel-foot-link:hover {
-  color: var(--crit);
+  color: #145e55;
 }
 
 /* ---------- relief balance ---------- */
@@ -743,7 +743,7 @@
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.09em;
-  color: var(--crit);
+  color: #145e55;
   font-weight: 700;
 }
 .scenario-controls {
