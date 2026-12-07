@@ -5,7 +5,7 @@ import DistrictMap from "./district-map";
 import {browserAuth} from "@/lib/browser-auth";
 import styles from "./anomaly.module.css";
 import {score, type Model} from "./inference";
-const statusTextColors={ "Unusual":"#ff939b","Within pattern":"#68d6bd","Not assessed":"#b3bac3","Stale":"#f6c36a","Unavailable":"#dfb1f2" } as const;
+const statusTextColors={ "Unusual":"#b91c1c","Within pattern":"#167766","Not assessed":"#64748b","Stale":"#93620e","Unavailable":"#9333a8" } as const;
 export default function Anomaly(){
  const [model,setModel]=useState<Model|null>(null),[district,setDistrict]=useState("Jammu"),[values,setValues]=useState(["10","25","50","20"]),[error,setError]=useState(""),[busy,setBusy]=useState(false);
  const [results,setResults]=useState<RegionalResults>({});
