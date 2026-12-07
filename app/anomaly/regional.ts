@@ -6,13 +6,14 @@ export function completedDay(now=Date.now()){
  const today=new Date(now+19800000).toISOString().slice(0,10);
  return new Date(Date.parse(today+"T00:00:00Z")-86400000).toISOString().slice(0,10);
 }
-export function status(entry:RegionalEntry|undefined,now:number){
+export type RegionalStatus="Unavailable"|"Not assessed"|"Stale"|"Unusual"|"Within pattern";
+export function status(entry:RegionalEntry|undefined,now:number):RegionalStatus{
  if(entry?.error)return "Unavailable";
  if(!entry?.assessment)return "Not assessed";
  if(entry.assessment.date!==completedDay(now)||now-entry.assessment.assessedAt>2*3600000)return "Stale";
  return entry.assessment.flag?"Unusual":"Within pattern";
 }
-export const colors:Record<ReturnType<typeof status>,string>={"Unavailable":"#9333a8","Not assessed":"#64748b","Stale":"#b77918","Unusual":"#b91c1c","Within pattern":"#167766"};
+export const colors:Record<RegionalStatus,string>={"Unavailable":"#9333a8","Not assessed":"#64748b","Stale":"#b77918","Unusual":"#b91c1c","Within pattern":"#167766"};
 export async function assessDistrict(name:string,d:District):Promise<Assessment>{
  const expected=completedDay();
  const q=new URLSearchParams({latitude:String(d.lat),longitude:String(d.lon),daily:"precipitation_sum,temperature_2m_mean",past_days:"7",forecast_days:"1",timezone:"Asia/Kolkata"});
