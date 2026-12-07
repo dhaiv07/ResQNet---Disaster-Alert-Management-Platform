@@ -16,11 +16,15 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install numpy==2.2.6 pandas==2.2.3 scikit-learn==1.6.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - run: python ml/anomaly/train.py
+      - run: node --experimental-strip-types ml/anomaly/check-parity.mjs
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/anomaly-model.json
+          git add public/anomaly-model.json ml/anomaly/parity-cases.json
           git diff --cached --quiet || git commit -m "Publish trained environmental anomaly model"
           git pull --rebase
           git push
