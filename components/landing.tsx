@@ -111,15 +111,24 @@ function LinkButton({
     </a>
   );
 }
+type DistrictShape = {properties:{name:string};geometry:{type:"Polygon";coordinates:number[][][]}|{type:"MultiPolygon";coordinates:number[][][][]}};
 function Radar({compact=false}:{compact?:boolean}) {
- const nodes=Object.entries(locations).map(([name,[lat,lon]])=>({name,x:80+(lon-74)*220,y:55+(34.6-lat)*180}));
- const center=nodes.find(n=>n.name==="Srinagar")!;
- return <svg className="rq-radar" viewBox="0 0 560 500" role="img" aria-label="Schematic network of 20 district headquarters, not a live hazard map">
- <defs><radialGradient id={compact?"radar-small":"radar-main"}><stop stopColor="#79c7ad" stopOpacity=".16"/><stop offset="1" stopColor="#79c7ad" stopOpacity="0"/></radialGradient></defs>
- <rect width="560" height="500" fill={`url(#${compact?"radar-small":"radar-main"})`}/>
- <g fill="none" stroke="currentColor" opacity=".18">{[75,145,215].map(n=><circle key={n} cx="280" cy="250" r={n}/>)}<path d="M280 20v460M40 250h480"/></g>
- <g stroke="currentColor" opacity=".35">{nodes.filter(n=>n!==center).map(n=><line key={n.name} x1={center.x} y1={center.y} x2={n.x} y2={n.y}/>)}</g>
- {nodes.map(n=><g key={n.name}><circle cx={n.x} cy={n.y} r={n===center?9:5} fill="currentColor"/><circle cx={n.x} cy={n.y} r={12} fill="none" stroke="currentColor" opacity=".35"/>{["Srinagar","Jammu","Poonch","Kishtwar","Kathua","Kupwara"].includes(n.name)&&<text x={n.x+10} y={n.y-10} fill="#e7e9ed" fontSize="12">{n.name}</text>}</g>)}
+ const [shapes,setShapes]=useState<DistrictShape[]>([]);
+ const [failed,setFailed]=useState(false);
+ useEffect(()=>{const controller=new AbortController();fetch("/map/districts.json",{signal:controller.signal}).then(r=>{if(!r.ok)throw Error("Map unavailable");return r.json()}).then(data=>{if(!Array.isArray(data.features)||data.features.length!==districts.length)throw Error("Incomplete geography");setShapes(data.features)}).catch(()=>{if(!controller.signal.aborted)setFailed(true)});return()=>controller.abort()},[]);
+ const rings=shapes.flatMap(f=>f.geometry.type==="Polygon"?f.geometry.coordinates:f.geometry.coordinates.flat());
+ const points=rings.flat();
+ if(!points.length)return <div className="rq-geography-placeholder" role="status">{failed?"District geography unavailable":"Loading district geography…"}</div>;
+ const minX=Math.min(...points.map(p=>p[0])),maxX=Math.max(...points.map(p=>p[0])),minY=Math.min(...points.map(p=>p[1])),maxY=Math.max(...points.map(p=>p[1]));
+ const aspect=Math.cos((minY+maxY)/2*Math.PI/180);
+ const scale=Math.min(476/((maxX-minX)*aspect),420/(maxY-minY));
+ const project=(lon:number,lat:number)=>[280+(lon-(minX+maxX)/2)*aspect*scale,245+((minY+maxY)/2-lat)*scale];
+ const path=(ring:number[][])=>ring.map(([lon,lat],i)=>{const [x,y]=project(lon,lat);return (i?"L":"M")+x.toFixed(1)+","+y.toFixed(1)}).join(" ")+"Z";
+ const names=compact?["Jammu","Srinagar","Kishtwar","Kupwara"]:["Jammu","Srinagar","Kishtwar","Kupwara","Poonch","Kathua"];
+ return <svg className="rq-radar rq-geography" viewBox="0 0 560 500" role="img" aria-label="District boundaries and headquarters of Jammu and Kashmir. Coverage map, not current hazard status.">
+ <g>{shapes.map(f=><path key={f.properties.name} d={(f.geometry.type==="Polygon"?f.geometry.coordinates:f.geometry.coordinates.flat()).map(path).join(" ")} fillRule="evenodd" className="rq-district-shape"><title>{f.properties.name}</title></path>)}</g>
+ {Object.entries(locations).map(([name,[lat,lon]])=>{const [x,y]=project(lon,lat);return <g key={name}><circle cx={x} cy={y} r={name==="Jammu"||name==="Srinagar"?4:2.7} className="rq-hq-dot"><title>{name} headquarters</title></circle>{names.includes(name)&&<text x={x+8} y={y-7} className="rq-hq-label">{name}</text>}</g>})}
+ <g transform="translate(510 32)" className="rq-north"><text textAnchor="middle" y="0">N</text><path d="M0 7 L-5 21 L0 17 L5 21 Z"/></g>
  </svg>
 }
 function Count({value}:{value:number}) {
@@ -154,7 +163,7 @@ export default function Landing() {
           <p>{hero.text}</p>
           <div className="action-row"><LinkButton href={hero.url}>{hero.button}</LinkButton><LinkButton outline href={paths.report}>Report an incident</LinkButton></div>
         </div>
-        <div className="rq-hero-visual"><div className="rq-visual-label"><Network size={18}/> DISTRICT RESPONSE NETWORK</div><Radar/><div className="rq-visual-label">20 HEADQUARTERS · SCHEMATIC VIEW</div></div><div className="slide-dots">
+        <div className="rq-hero-visual"><div className="rq-visual-label"><Network size={18}/> DISTRICT COVERAGE</div><Radar/><div className="rq-visual-label">20 DISTRICTS · HEADQUARTERS</div></div><div className="slide-dots">
           {slides.map((v, i) => (
             <button
               className={slide === i ? "selected" : ""}
@@ -245,7 +254,7 @@ export default function Landing() {
                   Priority factors<b>4</b>
                 </span>
               </div>
-              <div className="rq-preview-body">{feature===0?<Radar compact/>:<div className="rq-preview-list">{(feature===1?["Severity","Exposure","Shortages","Official warnings"]:feature===2?["Food kits","Medical kits","Shelter kits"]:["Recorded epicentres","Magnitude and depth","Local impact reports"]).map(label=><div key={label}><f.I size={20}/>{label}</div>)}</div>}<small>Interface schematic · not live incident data</small></div>
+              <div className="rq-preview-body">{feature===0?<Radar compact/>:<div className="rq-preview-list">{(feature===1?["Severity","Exposure","Shortages","Official warnings"]:feature===2?["Food kits","Medical kits","Shelter kits"]:["Recorded epicentres","Magnitude and depth","Local impact reports"]).map(label=><div key={label}><f.I size={20}/>{label}</div>)}</div>}<small>Coverage and interface preview · not live incident data</small></div>
             </div>
           </div>
         </div>
