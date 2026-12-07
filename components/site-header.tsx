@@ -112,6 +112,7 @@ const topics = [
   {
     group: "Decision support",
     items: [
+      ["Environmental anomaly intelligence", "Explore trained district ML models and recent weather assessments.", "/anomaly"],
       [
         "Priority scoring",
         "Compare severity, exposure, shortages and official warnings.",
