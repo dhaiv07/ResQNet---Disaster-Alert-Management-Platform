@@ -1,0 +1,6 @@
+# Flood risk research baseline
+Install: pip install pandas numpy scikit-learn joblib
+Run: python ml/flood-risk/train.py verified.csv
+CSV columns: district,cutoff,flood_next_24h,label_source,rain_24h_mm,rain_72h_mm,rain_7d_mm,soil_moisture,river_discharge_m3s.
+Use consistent daily UTC cutoffs, antecedent rainfall totals, volumetric soil moisture (0–1), and representative river discharge. Labels must be independently verified flood onset in the following 24 hours; unknown days must not be treated as negatives. Use consistent district boundaries and documented spatial aggregation. Global Flood Database (https://developers.google.com/earth-engine/datasets/catalog/GLOBAL_FLOOD_DB_MODIS_EVENTS_V1) is an event-based noncommercial source, not a complete daily label set. Verify district coverage and onset dates with official records. Do not infer absence from missing events.
+The baseline holds out the latest 20% of timestamps with a one-day embargo. Evaluate against prevalence and simple rainfall baselines, check event and geographic leakage, calibrate on a separate validation period, and test on independent events before deployment. Scores are not calibrated probabilities. No model is trained or served by this commit. Dashboard /risk intentionally displays unavailable. Never use this research prototype for emergency decisions.
