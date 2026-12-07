@@ -110,7 +110,7 @@ body{background:var(--rq-bg);color:var(--rq-ink)}
 .rq-enterprise .hero .red-action{background:#145e55;border-color:#80aa99;color:white}
 .rq-enterprise .hero .red-action:hover{background:#24756a}
 .rq-hero-visual{border-color:#3a4048;box-shadow:0 0 60px #0002}
-.rq-radar{color:#e96336}
+.rq-radar{color:#79c7ad}
 .rq-visual-label{color:#b3bac3}
 .rq-enterprise .mini-dashboard{background:#181b1e;color:white;border-color:#535754}
 .rq-enterprise .mini-bar,.rq-enterprise .mini-stats span{background:#202428}
