@@ -44,3 +44,22 @@ test("input validation and no mutation of scenario",()=>{
  assert.deepEqual(c,defaults);
  for(const patch of [{district:"Unknown"},{hazard:"Unknown"},{delay:-1},{teams:0},{stock:Infinity},{reach:0}])assert.throws(()=>simulate({...defaults,...patch}));
 });
+
+const {strategyCandidates,strategyCost,evaluateStrategy,rankStrategies,strategyDefaults}=load("../lib/digital-twin.ts",{"./response":response});
+test("grid search respects resource and abstract budget constraints",()=>{
+ const candidates=strategyCandidates(defaults,strategyDefaults);
+ assert.ok(candidates.length>1);
+ assert.equal(new Set(candidates.map(c=>JSON.stringify(c))).size,candidates.length);
+ for(const c of candidates){assert.ok(c.teams<=12&&c.stock<=150&&c.delay>=0&&c.delay<=6&&strategyCost(c)<=24);assert.equal(c.district,defaults.district);assert.equal(c.hazard,defaults.hazard);assert.equal(c.intensity,defaults.intensity);assert.equal(c.reach,defaults.reach);}
+ assert.deepEqual(strategyCandidates(defaults,{...strategyDefaults,budget:1}),[]);
+ assert.throws(()=>strategyCandidates(defaults,{...strategyDefaults,minDelay:9,maxDelay:6}));
+});
+test("strategy outcomes match actual final frame and deterministic ranking",()=>{
+ const candidates=strategyCandidates(defaults,{maxTeams:5,maxStock:75,minDelay:0,maxDelay:3,budget:20});
+ const ranked=rankStrategies(candidates.map(evaluateStrategy));
+ assert.ok(ranked.length>1&&ranked[0].pareto);
+ assert.deepEqual(ranked,rankStrategies([...candidates].reverse().map(evaluateStrategy)));
+ for(const s of ranked){const final=simulate(s.config)[HOURS];assert.equal(s.completed,final.resolved);assert.equal(s.unmet,final.shortfall);assert.equal(s.pending,final.waiting+final.assigned);assert.equal(s.completed+s.pending,s.reported);}
+ for(const s of ranked){const dominated=ranked.some(a=>a.completed>=s.completed&&a.unmet<=s.unmet&&a.cost<=s.cost&&(a.completed>s.completed||a.unmet<s.unmet||a.cost<s.cost));assert.equal(s.pareto,!dominated);}
+ for(let i=1;i<ranked.length;i++){const a=ranked[i-1],b=ranked[i];assert.ok(a.completed>b.completed||a.completed===b.completed&&(a.unmet<b.unmet||a.unmet===b.unmet&&a.cost<=b.cost));}
+});
