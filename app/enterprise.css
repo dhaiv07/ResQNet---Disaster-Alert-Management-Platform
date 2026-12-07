@@ -127,3 +127,13 @@ body{background:var(--rq-bg);color:var(--rq-ink)}
 .rq-enterprise .feature-select button{letter-spacing:-.02em}
 .rq-enterprise .portal-footer .footer-grid a{letter-spacing:-.03em}
 @media(max-width:600px){.rq-enterprise .hero h1{letter-spacing:-.055em}}
+
+/* Geographic coverage card: restrained cartography, no decorative network effects. */
+.rq-hero-visual{background:#f4f5f0;border:1px solid #dbe3d9;box-shadow:none;padding:20px;color:#1b302d}
+.rq-hero-visual .rq-visual-label{color:#53635f;font-family:var(--body-font);font-size:12px;letter-spacing:.045em}
+.rq-geography{background:#edf1eb;border-radius:4px;margin-block:12px}
+.rq-district-shape{fill:#c6d7c9;stroke:#6b8979;stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.rq-hq-dot{fill:#145e55;stroke:#fff;stroke-width:1;vector-effect:non-scaling-stroke}
+.rq-hq-label{font-family:var(--body-font);font-size:12px;font-weight:600;fill:#1b302d;paint-order:stroke;stroke:#edf1eb;stroke-width:3px;stroke-linejoin:round}
+.rq-north{fill:#53635f;font-size:12px;font-weight:600}
+.rq-geography-placeholder{display:grid;place-items:center;aspect-ratio:560/500;color:#53635f;background:#edf1eb;font-size:13px}
