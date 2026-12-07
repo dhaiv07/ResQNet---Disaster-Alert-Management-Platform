@@ -18,7 +18,7 @@ function Coverage({frame,selected,onSelect}:{frame:Frame;selected:string;onSelec
 export default function Twin(){
  const [draft,setDraft]=useState<Config>(defaults),[config,setConfig]=useState<Config>(defaults),[hour,setHour]=useState(0),[playing,setPlaying]=useState(false),[selected,setSelected]=useState(defaults.district);
  const frames=useMemo(()=>simulate(config),[config]),baseline=useMemo(()=>simulate(config,false),[config]);
- useEffect(()=>{if(!playing)return;const timer=window.setInterval(()=>setHour(h=>Math.min(HOURS,h+1)),700);return()=>window.clearInterval(timer)},[playing]);
+ useEffect(()=>{if(!playing||hour>=HOURS)return;const timer=window.setTimeout(()=>setHour(h=>Math.min(HOURS,h+1)),700);return()=>window.clearTimeout(timer)},[playing,hour]);
  const frame=frames[hour],base=baseline[hour],d=frame.districts.find(x=>x.name===selected)!;
  const update=<K extends keyof Config,>(k:K,v:Config[K])=>setDraft(p=>({...p,[k]:v}));
  const sliders=[["intensity","Scenario intensity (index)",10,100,5],["reach","Hypothetical reach (km)",10,120,5],["delay","Response delay (hours)",0,12,1],["teams","Available exercise teams",1,20,1],["stock","Starting stock (% of exercise baseline)",25,200,5]] as const;
