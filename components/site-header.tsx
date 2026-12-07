@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
@@ -154,7 +153,6 @@ const topics = [
   },
 ];
 export function SiteHeader() {
-  const home=usePathname()==="/";
   const [banner, b] = useState(true),
     [menu, m] = useState(""),
     [mobile, mm] = useState(false),
@@ -187,11 +185,11 @@ export function SiteHeader() {
   const selected = topics.find((t) => t.group === menu);
   return (
     <>
-      <div className={"mast-top"+(home?" rq-enterprise-mast":"")}>
+      <div className="mast-top rq-enterprise-mast">
         {banner && (
           <div className="newsbar">
-            <span>{home&&<i className="rq-announcement-dot" aria-hidden="true"/>}Earthquake response across Jammu &amp; Kashmir.</span>
-            <a href={paths.quakes}>Explore the monitor {home&&<ArrowRight size={13}/>}</a>
+            <span><i className="rq-announcement-dot" aria-hidden="true"/>Earthquake response across Jammu &amp; Kashmir.</span>
+            <a href={paths.quakes}>Explore the monitor <ArrowRight size={13}/></a>
             <button aria-label="Dismiss announcement" onClick={() => b(false)}>
               <X />
             </button>
@@ -207,7 +205,7 @@ export function SiteHeader() {
           <a href={paths.alerts}>Alert center</a>
         </div>
       </div>
-      <header className={"site-nav"+(home?" rq-enterprise-nav":"")} ref={ref}>
+      <header className="site-nav rq-enterprise-nav" ref={ref}>
         <Link href="/" aria-label="RESQNET home" className="home-logo">
           <Wordmark />
         </Link>
