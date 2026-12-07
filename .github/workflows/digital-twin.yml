@@ -1,0 +1,21 @@
+name: Digital twin checks
+on:
+  pull_request:
+    paths:
+      - 'lib/digital-twin.ts'
+      - 'lib/response.ts'
+      - 'app/digital-twin/**'
+      - 'tests/digital-twin.test.mjs'
+      - '.github/workflows/digital-twin.yml'
+  workflow_dispatch:
+jobs:
+  simulation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: node --test tests/digital-twin.test.mjs
+      - run: npm run typecheck
