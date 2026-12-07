@@ -16,12 +16,13 @@ import { ProfileMenu } from "./google-sign-in";
 export function Wordmark() {
   return (
     <span className="relay-wordmark">
-      <i aria-hidden="true">
-        <b />
-        <b />
-        <b />
-      </i>
-      RESQNET
+      <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" className="resq-symbol">
+        <path d="M16 4 27 10.5v11L16 28 5 21.5v-11L16 4Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"/>
+        <path d="M16 8v16M9 12l14 8M23 12 9 20" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
+        <circle cx="16" cy="16" r="4.2" fill="currentColor"/>
+        <path d="M16 14v4m-2-2h4" stroke="var(--mark-cut, #fff)" strokeWidth="1.2" strokeLinecap="round"/>
+      </svg>
+      <span>ResQNet</span>
     </span>
   );
 }
