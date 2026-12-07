@@ -1,23 +1,17 @@
-@font-face {
-  font-family: Manrope;
-  src: url("/media/manrope.ttf") format("truetype");
-  font-weight: 200 800;
-  font-display: swap;
-}
 :root {
-  --relay-red: #ed0000;
+  --relay-red: #145e55;
   --portal-pad: clamp(22px, 2.7vw, 52px);
-  --blue: #d90712;
+  --blue: #145e55;
 }
 body {
-  font-family: Manrope, Arial, "Segoe UI", sans-serif;
+  font-family: var(--body-font, "Segoe UI", Arial, sans-serif);
 }
 .mast-top,
 .site-nav,
 .portal-main,
 .credits {
-  font-family: Manrope, Arial, sans-serif;
-  color: #080809;
+  font-family: var(--body-font, "Segoe UI", Arial, sans-serif);
+  color: #182c29;
 }
 .mast-top,
 .site-nav {
@@ -31,12 +25,12 @@ body {
   gap: 22px;
   min-height: clamp(44px, 3.65vw, 70px);
   padding: 12px 50px;
-  background: #ec0000;
+  background: #123e39;
   color: #fff;
   text-align: center;
-  font-weight: 760;
+  font-weight: 700;
   font-size: clamp(14px, 1.04vw, 20px);
-  letter-spacing: -0.6px;
+  letter-spacing: normal;
 }
 .newsbar a {
   color: inherit;
@@ -60,7 +54,7 @@ body {
   gap: 20px;
   padding: 0 var(--portal-pad);
   font-size: clamp(12px, 0.89vw, 17px);
-  letter-spacing: -0.4px;
+  letter-spacing: normal;
 }
 .utility-links i {
   height: 13px;
@@ -104,11 +98,11 @@ body {
   font-weight: 450;
   white-space: nowrap;
   padding: 0 2px;
-  letter-spacing: -0.35px;
-  color: #0d0d0e;
+  letter-spacing: normal;
+  color: #182c29;
 }
 .site-nav nav button.active {
-  color: #d00000;
+  color: #145e55;
 }
 .site-nav nav button.active:after {
   content: "";
@@ -117,7 +111,7 @@ body {
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(90deg, #ef0018, #2e30ff);
+  background: linear-gradient(90deg, #24756a, #658a79);
 }
 .site-nav nav button.active svg {
   transform: rotate(180deg);
@@ -130,42 +124,13 @@ body {
 .relay-wordmark {
   display: inline-flex;
   align-items: center;
-  font-weight: 800;
-  letter-spacing: -1.5px;
+  font-weight: 700;
+  letter-spacing: normal;
   font-size: clamp(22px, 1.4vw, 28px);
   line-height: 1;
 }
-.relay-wordmark > i {
-  position: relative;
-  display: inline-block;
-  width: 1.02em;
-  height: 0.88em;
-  margin-right: 0.05em;
-  transform: skew(-12deg);
-}
-.relay-wordmark > i b {
-  position: absolute;
-  background: currentColor;
-  width: 100%;
-  height: 0.19em;
-  left: 0;
-  transform: skew(37deg) rotate(-16deg);
-  border-radius: 90% 0 0 75%;
-}
-.relay-wordmark i b:nth-child(1) {
-  top: 7%;
-  width: 97%;
-}
-.relay-wordmark i b:nth-child(2) {
-  top: 37%;
-  width: 80%;
-  left: 12%;
-}
-.relay-wordmark i b:nth-child(3) {
-  top: 67%;
-  width: 60%;
-  left: 28%;
-}
+.relay-wordmark .resq-symbol {width:1.2em;height:1.2em;flex:none;margin-right:.2em;}
+.hero .relay-wordmark,.mini-bar .relay-wordmark{--mark-cut:#183b38;}
 .header-tools {
   display: flex;
   align-items: center;
@@ -193,8 +158,8 @@ body {
   gap: 10px;
   white-space: nowrap;
   font-size: clamp(14px, 1.02vw, 19px);
-  font-weight: 760;
-  letter-spacing: -0.55px;
+  font-weight: 700;
+  letter-spacing: normal;
   line-height: 1.3;
   padding: clamp(12px, 0.82vw, 16px) clamp(16px, 1.1vw, 23px);
   border: 1px solid transparent;
@@ -204,13 +169,13 @@ body {
 .red-action,
 .portal-main .red-action,
 .credits .red-action {
-  background: #eb0000;
+  background: #145e55;
   color: white;
 }
 .site-nav a.red-action:hover,
 .portal-main .red-action:hover,
 .credits .red-action:hover {
-  background: #c90000;
+  background: #104940;
 }
 .outline-action {
   border-color: currentColor;
@@ -232,7 +197,7 @@ body {
   left: clamp(18px, 11vw, 220px);
   right: var(--portal-pad);
   padding: clamp(12px, 1.15vw, 22px);
-  background: #f7f7f7;
+  background: #f4f5f0;
   border: 1px solid #dedede;
   box-shadow: 0 22px 34px #0002;
   max-height: 72vh;
@@ -253,7 +218,7 @@ body {
   font-weight: 700;
 }
 .mega-title > svg {
-  color: #e60000;
+  color: #145e55;
 }
 .mega-title button,
 .portal-search button {
@@ -268,7 +233,7 @@ body {
 .mega-grid strong {
   display: block;
   font-size: 17px;
-  letter-spacing: -0.45px;
+  letter-spacing: normal;
 }
 .mega-grid p {
   font-size: 14px;
@@ -277,7 +242,7 @@ body {
 }
 .mega-grid a:hover strong,
 .result-links a:hover {
-  color: #d80000;
+  color: #145e55;
 }
 .district-mega .mega-grid {
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -307,7 +272,7 @@ body {
 .portal-main {
   max-width: none;
   padding: 0;
-  background: #f7f7f7;
+  background: #f4f5f0;
   overflow: clip;
 }
 .hero {
@@ -320,11 +285,11 @@ body {
   background:
     radial-gradient(
       ellipse at 62% -26%,
-      #ff1828 0%,
-      #ed0010 30%,
+      #3c756a 0%,
+      #27594f 30%,
       transparent 71%
     ),
-    linear-gradient(115deg, #2f0001 1%, #820007 36%, #db0011 76%, #ad0010 100%);
+    linear-gradient(115deg, #0c2424 1%, #193d39 36%, #28554b 76%, #183b38 100%);
   overflow: hidden;
 }
 .hero:before {
@@ -333,8 +298,8 @@ body {
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(0deg, #020304ed 0%, #03010287 26%, transparent 82%),
-    radial-gradient(ellipse at 0 105%, #075252 0%, #001c21 6%, transparent 32%);
+    linear-gradient(0deg, #0a1b1bed 0%, #10272587 26%, transparent 82%),
+    radial-gradient(ellipse at 0 105%, #365e51 0%, #102c29 6%, transparent 32%);
 }
 .hero-ribs {
   position: absolute;
@@ -352,21 +317,21 @@ body {
   transform: rotate(9deg);
   background: linear-gradient(
     95deg,
-    #3d00024a 0%,
-    #4800000a 39%,
+    #0c29264a 0%,
+    #123a330a 39%,
     transparent 60%
   );
-  box-shadow: inset 2px 0 1px #ef12180b;
+  box-shadow: inset 2px 0 1px #a4c3a50b;
 }
 .hero-1 {
   background:
-    radial-gradient(ellipse at 80% 0, #e00016, transparent 58%),
-    linear-gradient(110deg, #07090e, #2d080e);
+    radial-gradient(ellipse at 80% 0, #386c61, transparent 58%),
+    linear-gradient(110deg, #101f20, #213e38);
 }
 .hero-2 {
   background:
-    radial-gradient(ellipse at 70% -15%, #e73639, transparent 62%),
-    linear-gradient(125deg, #300106, #930211 75%, #390714);
+    radial-gradient(ellipse at 70% -15%, #608573, transparent 62%),
+    linear-gradient(125deg, #142c2b, #365d51 75%, #132f2c);
 }
 .hero-content {
   width: 100%;
@@ -391,14 +356,14 @@ body {
 .hero-lockup > span:last-child {
   font-size: clamp(22px, 2.05vw, 40px);
   font-weight: 650;
-  letter-spacing: -1.3px;
+  letter-spacing: normal;
 }
 .hero h1 {
-  font-family: Manrope, Arial, sans-serif;
-  font-weight: 800;
-  font-size: clamp(43px, 3.85vw, 79px);
+  font-family: var(--body-font, "Segoe UI", Arial, sans-serif);
+  font-weight: 700;
+  font-size: clamp(38px, 3.4vw, 66px);
   line-height: 1.075;
-  letter-spacing: -0.049em;
+  letter-spacing: normal;
   margin: 0;
   max-width: 15.8em;
   text-wrap: balance;
@@ -406,7 +371,7 @@ body {
 .hero p {
   font-size: clamp(19px, 1.45vw, 29px);
   font-weight: 420;
-  letter-spacing: -0.045em;
+  letter-spacing: normal;
   line-height: 1.5;
   max-width: 50em;
   margin: clamp(20px, 1.7vw, 34px) 0;
@@ -457,15 +422,15 @@ body {
 .unified-section h2,
 .portal-section > h2,
 .bottom-cta h2 {
-  font-size: clamp(34px, 3.3vw, 65px);
+  font-size: clamp(30px, 2.7vw, 52px);
   line-height: 1.1;
-  letter-spacing: -0.05em;
-  font-weight: 780;
+  letter-spacing: normal;
+  font-weight: 700;
   text-wrap: balance;
 }
 .unified-section p {
   font-size: clamp(17px, 1.45vw, 26px);
-  letter-spacing: -0.04em;
+  letter-spacing: normal;
   line-height: 1.55;
   margin-top: clamp(18px, 1.65vw, 32px);
 }
@@ -494,28 +459,28 @@ body {
   align-items: center;
   gap: 14px;
   background: white;
-  border: 2px solid transparent;
-  border-radius: clamp(14px, 1.5vw, 28px);
+  border: 1px solid #dbe3d9;
+  border-radius: 8px;
   padding: clamp(18px, 2.05vw, 40px);
   font-size: clamp(15px, 1.2vw, 24px);
   font-weight: 700;
-  box-shadow: 0 9px 40px #00000006;
+  box-shadow: none;
 }
 .feature-select .chosen {
-  background:
-    linear-gradient(white, white) padding-box,
-    linear-gradient(120deg, #fb0010, #503bf0) border-box;
+  background: #edf3ed;
+  border-color: #145e55;
 }
 .feature-select svg,
 .red-kicker {
-  color: #e60000;
+  color: #145e55;
 }
 .feature-split,
 .story-split {
   display: grid;
   grid-template-columns: 1fr 1fr;
   overflow: hidden;
-  border-radius: clamp(18px, 2vw, 40px);
+  border-radius: 10px;
+  border: 1px solid #dbe3d9;
   background: #fff;
 }
 .feature-copy,
@@ -529,17 +494,17 @@ body {
 .red-kicker {
   font-size: clamp(14px, 1.03vw, 20px);
   font-weight: 650;
-  letter-spacing: -0.045em;
+  letter-spacing: normal;
 }
 .feature-copy h3 {
   font-size: clamp(30px, 2.2vw, 44px);
   font-weight: 450;
-  letter-spacing: -0.05em;
+  letter-spacing: normal;
   line-height: 1.12;
   margin-top: 13px;
 }
 .feature-copy h3 strong {
-  font-weight: 780;
+  font-weight: 700;
 }
 .feature-copy ul {
   list-style: none;
@@ -557,7 +522,7 @@ body {
   line-height: 1.5;
 }
 .feature-copy li svg {
-  color: #ed0000;
+  color: #145e55;
   margin-top: 1px;
 }
 .action-row {
@@ -684,7 +649,7 @@ body {
 .story-copy h3 {
   font-size: clamp(24px, 2.1vw, 41px);
   line-height: 1.16;
-  letter-spacing: -0.05em;
+  letter-spacing: normal;
   max-width: 24em;
 }
 .story-copy p {
@@ -699,7 +664,8 @@ body {
 }
 .resource-cards article {
   background: white;
-  border-radius: clamp(18px, 2vw, 38px);
+  border-radius: 10px;
+  border: 1px solid #dbe3d9;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -731,7 +697,7 @@ body {
   position: absolute;
   right: 20%;
   bottom: 22%;
-  color: #e21420;
+  color: #24756a;
   width: 30%;
   height: 28%;
   stroke-width: 3;
@@ -764,8 +730,8 @@ body {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 50% 50%, #eb0202 1px, #0000 2px) 0 0/5px 5px,
-    linear-gradient(#41031499, #04040588),
+    radial-gradient(circle at 50% 50%, #78a795 1px, #0000 2px) 0 0/5px 5px,
+    linear-gradient(#1d483999, #04040588),
     url("/map/terrain.webp") center / cover;
   background-blend-mode: screen, multiply, luminosity;
 }
@@ -774,7 +740,7 @@ body {
   width: 52%;
   color: white;
   stroke-width: 1.05;
-  filter: drop-shadow(0 3px 5px #1b0203);
+  filter: drop-shadow(0 3px 5px #102c29);
 }
 .resource-copy {
   padding: clamp(20px, 2.1vw, 40px);
@@ -786,19 +752,19 @@ body {
 .resource-copy h3 {
   font-size: clamp(21px, 1.7vw, 33px);
   line-height: 1.22;
-  letter-spacing: -0.043em;
+  letter-spacing: normal;
   margin-top: 10px;
 }
 .resource-copy i {
   width: 100%;
   height: 2px;
-  background: linear-gradient(90deg, #f20013, #4141c7);
+  background: linear-gradient(90deg, #24756a, #658a79);
   margin: clamp(20px, 1.68vw, 32px) 0;
 }
 .resource-copy p {
-  font-size: clamp(16px, 1.45vw, 28px);
+  font-size: clamp(15px, 1.1vw, 20px);
   line-height: 1.42;
-  letter-spacing: -0.04em;
+  letter-spacing: normal;
   margin-bottom: 32px;
 }
 .resource-copy .red-action {
@@ -807,7 +773,7 @@ body {
 .bottom-cta {
   margin-top: clamp(55px, 6vw, 115px);
   padding: clamp(50px, 5vw, 98px) var(--portal-pad);
-  background: linear-gradient(105deg, #390000, #740000 62%, #af0000);
+  background: linear-gradient(105deg, #112e2b, #19453d 62%, #28594b);
   color: white;
   text-align: center;
 }
@@ -826,7 +792,7 @@ body {
   background: white;
   margin: 0;
   padding: clamp(40px, 4vw, 80px) var(--portal-pad);
-  color: #080809;
+  color: #182c29;
 }
 .footer-brand {
   display: flex;
@@ -855,7 +821,7 @@ body {
   gap: 5px;
   font-size: clamp(13px, 1.02vw, 19px);
   margin: 12px 0;
-  letter-spacing: -0.03em;
+  letter-spacing: normal;
 }
 .credits {
   max-width: 920px;
@@ -873,7 +839,7 @@ body {
 }
 .ops-red {
   --ink: #101013;
-  --bg: #f7f7f7;
+  --bg: #f4f5f0;
   --blue: #df0010;
   --line: #e4e4e4;
   background: var(--bg);
@@ -903,21 +869,21 @@ body {
 .ops-red .eyebrow,
 .ops-red .text-btn,
 .ops-red .queue-all {
-  color: #bd1018;
+  color: #145e55;
 }
 .ops-red .eyebrow i {
-  background: #d7101b;
+  background: #24756a;
 }
 .ops-red .primary:hover {
-  background: #c20000;
-  border-color: #c20000;
+  background: #104940;
+  border-color: #104940;
 }
 .ops-red .score-cell u,
 .ops-red .factor-list u {
-  background: #bc202b;
+  background: #24756a;
 }
 .ops-red .page-heading h1 {
-  font-weight: 780;
+  font-weight: 700;
 }
 .hazard-square.earthquake {
   background: #feecef;
@@ -1044,7 +1010,7 @@ body {
     font-size: 11px;
     line-height: 1.4;
     gap: 7px;
-    letter-spacing: -0.25px;
+    letter-spacing: normal;
   }
   .newsbar > span {
     max-width: 160px;
@@ -1115,8 +1081,8 @@ body {
     padding: 55px 22px 80px;
   }
   .hero h1 {
-    font-size: clamp(38px, 9vw, 49px);
-    letter-spacing: -0.055em;
+    font-size: clamp(32px, 8vw, 42px);
+    letter-spacing: normal;
     line-height: 1.05;
     text-wrap: initial;
     max-width: 12em;
@@ -1144,7 +1110,7 @@ body {
   }
   .unified-section h2,
   .portal-section > h2 {
-    font-size: 32px;
+    font-size: 28px;
   }
   .unified-section p {
     font-size: 16px;
@@ -1325,7 +1291,7 @@ body {
   height: 17px;
 }
 .profile-button[aria-expanded="true"] {
-  outline: 2px solid #c8102e33;
+  outline: 2px solid #145e5533;
   outline-offset: 2px;
   border-radius: 50%;
 }
@@ -1500,3 +1466,14 @@ body {
   font-size: 12.5px;
   color: #5d6a7e;
 }
+
+/* ResQNet visual identity: compact civic-service typography and card treatments. */
+.portal-main .hero h1,.portal-main h2,.portal-main h3{font-family:var(--heading-font,"Segoe UI",Arial,sans-serif);font-weight:600;letter-spacing:-.015em;line-height:1.18}
+.portal-main .hero p,.portal-main .resource-copy p,.portal-main .unified-section p{letter-spacing:normal;font-weight:400;line-height:1.6}
+.feature-copy h3 strong{font-weight:600}.feature-copy li{font-weight:500}.red-action,.outline-action{font-weight:600;border-radius:5px}.resource-copy i{background:#658a79;height:2px}.relay-wordmark{font-family:var(--heading-font,"Segoe UI",Arial,sans-serif);font-weight:700;letter-spacing:-.015em}.site-nav nav button{font-weight:500}.feature-select button{font-weight:600}.mega-inner{border-radius:10px}.hero-ribs{opacity:.45}
+@media(max-width:600px){.site-nav{gap:8px;padding-inline:12px}.site-nav .relay-wordmark{font-size:19px}.site-nav .header-tools{gap:8px}.site-nav .nav-cta{white-space:nowrap;font-size:11px}.portal-main .hero h1{line-height:1.18}.feature-select button{min-width:0;white-space:normal}.resource-copy h3{font-size:23px}}
+
+body {--heading-font:var(--resq-heading,"Segoe UI",Arial,sans-serif);--body-font:var(--resq-body,"Segoe UI",Arial,sans-serif);}
+
+/* Restore earlier letter-spacing while retaining the updated font family and logo. */
+.newsbar{letter-spacing:-.6px}.utility-links{letter-spacing:-.4px}.site-nav nav button{letter-spacing:-.35px}.relay-wordmark{letter-spacing:-.045em}.red-action,.outline-action,.bottom-cta .action-row>a{letter-spacing:-.55px}.mega-grid strong{letter-spacing:-.45px}.hero-lockup>span:last-child{letter-spacing:-1.3px}.red-kicker{letter-spacing:-.045em}

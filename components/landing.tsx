@@ -1,8 +1,12 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { locations, districts, goods, type State } from "../lib/response";
 import {
   Activity,
+  ClipboardList,
+  ShieldCheck,
+  Network,
   ArrowRight,
   ArrowUpRight,
   Bell,
@@ -107,22 +111,48 @@ function LinkButton({
     </a>
   );
 }
+type DistrictShape = {properties:{name:string};geometry:{type:"Polygon";coordinates:number[][][]}|{type:"MultiPolygon";coordinates:number[][][][]}};
+function Radar({compact=false}:{compact?:boolean}) {
+ const [shapes,setShapes]=useState<DistrictShape[]>([]);
+ const [failed,setFailed]=useState(false);
+ useEffect(()=>{const controller=new AbortController();fetch("/map/districts.json",{signal:controller.signal}).then(r=>{if(!r.ok)throw Error("Map unavailable");return r.json()}).then(data=>{if(!Array.isArray(data.features)||data.features.length!==districts.length)throw Error("Incomplete geography");setShapes(data.features)}).catch(()=>{if(!controller.signal.aborted)setFailed(true)});return()=>controller.abort()},[]);
+ const rings=shapes.flatMap(f=>f.geometry.type==="Polygon"?f.geometry.coordinates:f.geometry.coordinates.flat());
+ const points=rings.flat();
+ if(!points.length)return <div className="rq-geography-placeholder" role="status">{failed?"District geography unavailable":"Loading district geography…"}</div>;
+ const minX=Math.min(...points.map(p=>p[0])),maxX=Math.max(...points.map(p=>p[0])),minY=Math.min(...points.map(p=>p[1])),maxY=Math.max(...points.map(p=>p[1]));
+ const aspect=Math.cos((minY+maxY)/2*Math.PI/180);
+ const scale=Math.min(476/((maxX-minX)*aspect),420/(maxY-minY));
+ const project=(lon:number,lat:number)=>[280+(lon-(minX+maxX)/2)*aspect*scale,245+((minY+maxY)/2-lat)*scale];
+ const path=(ring:number[][])=>ring.map(([lon,lat],i)=>{const [x,y]=project(lon,lat);return (i?"L":"M")+x.toFixed(1)+","+y.toFixed(1)}).join(" ")+"Z";
+ const names=compact?["Jammu","Srinagar","Kishtwar","Kupwara"]:["Jammu","Srinagar","Kishtwar","Kupwara","Poonch","Kathua"];
+ return <svg className="rq-radar rq-geography" viewBox="0 0 560 500" role="img" aria-label="District boundaries and headquarters of Jammu and Kashmir. Coverage map, not current hazard status.">
+ <g>{shapes.map(f=><path key={f.properties.name} d={(f.geometry.type==="Polygon"?f.geometry.coordinates:f.geometry.coordinates.flat()).map(path).join(" ")} fillRule="evenodd" className="rq-district-shape"><title>{f.properties.name}</title></path>)}</g>
+ {Object.entries(locations).map(([name,[lat,lon]])=>{const [x,y]=project(lon,lat);return <g key={name}><circle cx={x} cy={y} r={name==="Jammu"||name==="Srinagar"?4:2.7} className="rq-hq-dot"><title>{name} headquarters</title></circle>{names.includes(name)&&<text x={x+8} y={y-7} className="rq-hq-label">{name}</text>}</g>})}
+ <g transform="translate(510 32)" className="rq-north"><text textAnchor="middle" y="0">N</text><path d="M0 7 L-5 21 L0 17 L5 21 Z"/></g>
+ </svg>
+}
+function Count({value}:{value:number}) {
+ const ref=useRef<HTMLSpanElement>(null);
+ const [shown,setShown]=useState(value);
+ useEffect(()=>{if(window.matchMedia("(prefers-reduced-motion: reduce)").matches||!ref.current||!("IntersectionObserver" in window))return;
+ let frame=0;const observer=new IntersectionObserver(entries=>{if(!entries.some(e=>e.isIntersecting))return;observer.disconnect();const start=performance.now();const tick=(t:number)=>{const p=Math.min(1,(t-start)/650);setShown(Math.round(value*p));if(p<1)frame=requestAnimationFrame(tick)};frame=requestAnimationFrame(tick)},{threshold:.2});observer.observe(ref.current);return()=>{observer.disconnect();cancelAnimationFrame(frame)}},[value]);
+ return <span ref={ref} aria-label={String(value)}>{shown}</span>
+}
+function LiveStats(){
+ const [counts,setCounts]=useState<{reports:number;warnings:number|null;checked:number}|null>(null);
+ useEffect(()=>{const controller=new AbortController();let active=true;async function load(){try{const r=await fetch("/api/workspace?mode=live",{cache:"no-store",signal:controller.signal});if(!r.ok)throw Error();const data=await r.json() as {storage:string;state:State};if(data.storage!=="supabase"||!Array.isArray(data.state?.incidents)||!Array.isArray(data.state?.warnings))throw Error();const now=Date.now();if(active)setCounts({reports:data.state.incidents.filter(i=>i.status==="Open").length,warnings:data.state.weatherAt>0&&now-data.state.weatherAt<15*60000&&data.state.weatherStatus.startsWith("Connected")?data.state.warnings.filter(w=>w.issued<=now&&w.expires>now).length:null,checked:now})}catch{if(active)setCounts(null)}}void load();const timer=window.setInterval(()=>{if(document.visibilityState==="visible")void load()},60000);return()=>{active=false;controller.abort();window.clearInterval(timer)}},[]);
+ return <section className="rq-stats rq-wrap" aria-label="Platform coverage and live workspace counts"><div><strong><Count value={districts.length}/></strong><span>Districts</span></div><div><strong><Count value={goods.length}/></strong><span>Resource types</span></div><div><strong><Count value={4}/></strong><span>Priority factors</span></div><div><strong>{counts?.warnings??"—"}</strong><span>Active official warnings</span><small>{counts?.warnings==null?"Feed not recently checked":"Live workspace"}</small></div><div><strong>{counts?.reports??"—"}</strong><span>Open reports</span><small>{counts?"Live workspace · "+new Date(counts.checked).toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit"})+" IST":"Live counts unavailable"}</small></div></section>
+}
 export default function Landing() {
-  const [slide, setSlide] = useState(0),
-    [feature, select] = useState(0);
-  const hero = slides[slide],
-    f = tools[feature];
+  const [slide, setSlide] = useState(0), [feature, select] = useState(0);
+  const hero = slides[slide], f = tools[feature];
+  const tabRefs=useRef<(HTMLButtonElement|null)[]>([]);
   return (
-    <main className="portal-main">
+    <main className="portal-main rq-enterprise" id="main-content">
       <section
         className={"hero hero-" + slide}
         aria-label="District response highlights"
       >
-        <div className="hero-ribs" aria-hidden="true">
-          {Array.from({ length: 13 }, (_, i) => (
-            <i key={i} style={{ left: i * 8 - 9 + "%" }} />
-          ))}
-        </div>
         <div className="hero-content">
           <div className="hero-lockup">
             <Wordmark />
@@ -131,9 +161,9 @@ export default function Landing() {
           </div>
           <h1 key={hero.title}>{hero.title}</h1>
           <p>{hero.text}</p>
-          <LinkButton href={hero.url}>{hero.button}</LinkButton>
+          <div className="action-row"><LinkButton href={hero.url}>{hero.button}</LinkButton><LinkButton outline href={paths.report}>Report an incident</LinkButton></div>
         </div>
-        <div className="slide-dots">
+        <div className="rq-hero-visual"><div className="rq-visual-label"><Network size={18}/> DISTRICT COVERAGE</div><Radar/><div className="rq-visual-label">20 DISTRICTS · HEADQUARTERS</div></div><div className="slide-dots">
           {slides.map((v, i) => (
             <button
               className={slide === i ? "selected" : ""}
@@ -145,7 +175,7 @@ export default function Landing() {
           ))}
         </div>
       </section>
-      <section className="unified-section">
+      <section className="rq-source" aria-label="Data sources"><span>Data from</span><a href="https://sachet.ndma.gov.in/CapFeed">NDMA SACHET <ArrowUpRight size={14}/></a><span aria-hidden="true">·</span><a href="https://earthquake.usgs.gov/earthquakes/search/">USGS <ArrowUpRight size={14}/></a></section><LiveStats/><section className="unified-section">
         <div className="night-texture" />
         <div>
           <h2>
@@ -166,12 +196,12 @@ export default function Landing() {
       </section>
       <section className="portal-section tools-section">
         <h2>District response tools</h2>
-        <div className="feature-select">
+        <div className="feature-select" role="tablist" aria-label="District response tools">
           {tools.map((tool, i) => (
             <button
               key={tool.name}
               className={i === feature ? "chosen" : ""}
-              aria-pressed={i === feature}
+              role="tab" id={"rq-tab-"+i} aria-controls="rq-feature-panel" aria-selected={i===feature} tabIndex={i===feature?0:-1} ref={el=>{tabRefs.current[i]=el}} onKeyDown={e=>{let next=i;if(e.key==="ArrowRight")next=(i+1)%tools.length;else if(e.key==="ArrowLeft")next=(i+tools.length-1)%tools.length;else if(e.key==="Home")next=0;else if(e.key==="End")next=tools.length-1;else return;e.preventDefault();select(next);tabRefs.current[next]?.focus()}}
               onClick={() => select(i)}
             >
               <tool.I size={27} />
@@ -179,7 +209,7 @@ export default function Landing() {
             </button>
           ))}
         </div>
-        <div className="feature-split">
+        <div className="feature-split" role="tabpanel" id="rq-feature-panel" aria-labelledby={"rq-tab-"+feature} tabIndex={0}>
           <div className="feature-copy">
             <span className="red-kicker">{f.subtitle}</span>
             <h3>
@@ -224,27 +254,19 @@ export default function Landing() {
                   Priority factors<b>4</b>
                 </span>
               </div>
-              <div className="mini-map">
-                <span>Srinagar</span>
-                <span>Ramban</span>
-                <span>Jammu</span>
-              </div>
+              <div className="rq-preview-body">{feature===0?<Radar compact/>:<div className="rq-preview-list">{(feature===1?["Severity","Exposure","Shortages","Official warnings"]:feature===2?["Food kits","Medical kits","Shelter kits"]:["Recorded epicentres","Magnitude and depth","Local impact reports"]).map(label=><div key={label}><f.I size={20}/>{label}</div>)}</div>}<small>Coverage and interface preview · not live incident data</small></div>
             </div>
           </div>
         </div>
       </section>
-      <section className="portal-section story-section">
+      <section className="portal-section rq-workflow"><h2>How it works</h2><div className="rq-steps">{[{I:ClipboardList,t:"Report",p:"Record location, severity and people affected."},{I:ShieldCheck,t:"Verify",p:"Review reports and official bulletins."},{I:Users,t:"Allocate",p:"Review priority scores and proposed rescue teams."},{I:Boxes,t:"Relieve",p:"Compare stock and confirm relief transfers."}].map(({I,t,p},i)=><article key={t}><span className="rq-step-index">0{i+1}</span><I size={30}/><h3>{t}</h3><p>{p}</p></article>)}</div></section><section className="portal-section rq-ml"><span className="red-kicker">Machine learning · decision support</span><h2>Environmental anomaly intelligence</h2><p>Explore trained district ML models and recent weather assessments.</p><LinkButton href="/anomaly">Explore ML dashboard</LinkButton></section><section className="portal-section story-section">
         <h2>
           Match district relief supplies
           <br />
           to the need on the ground
         </h2>
         <div className="story-split">
-          <div
-            className="story-photo"
-            role="img"
-            aria-label="A shikara on Dal Lake at sunset in Srinagar"
-          />
+          <div className="rq-transfer-visual" role="img" aria-label="Exercise illustration: 90 food kits from Baramulla to Srinagar"><Boxes size={42}/><strong>90 food kits</strong><span>Baramulla <ArrowRight size={20}/> Srinagar</span><small>Relief transfer exercise</small></div>
           <div className="story-copy">
             <h3>
               Baramulla can send 90 food kits to Srinagar and still cover its
