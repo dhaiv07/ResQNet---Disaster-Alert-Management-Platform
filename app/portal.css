@@ -4,13 +4,13 @@
   --blue: #145e55;
 }
 body {
-  font-family: "Segoe UI", Arial, sans-serif;
+  font-family: var(--body-font, "Segoe UI", Arial, sans-serif);
 }
 .mast-top,
 .site-nav,
 .portal-main,
 .credits {
-  font-family: "Segoe UI", Arial, sans-serif;
+  font-family: var(--body-font, "Segoe UI", Arial, sans-serif);
   color: #182c29;
 }
 .mast-top,
@@ -359,7 +359,7 @@ body {
   letter-spacing: normal;
 }
 .hero h1 {
-  font-family: "Segoe UI", Arial, sans-serif;
+  font-family: var(--body-font, "Segoe UI", Arial, sans-serif);
   font-weight: 700;
   font-size: clamp(38px, 3.4vw, 66px);
   line-height: 1.075;
@@ -1472,3 +1472,5 @@ body {
 .portal-main .hero p,.portal-main .resource-copy p,.portal-main .unified-section p{letter-spacing:normal;font-weight:400;line-height:1.6}
 .feature-copy h3 strong{font-weight:600}.feature-copy li{font-weight:500}.red-action,.outline-action{font-weight:600;border-radius:5px}.resource-copy i{background:#658a79;height:2px}.relay-wordmark{font-family:var(--heading-font,"Segoe UI",Arial,sans-serif);font-weight:700;letter-spacing:-.015em}.site-nav nav button{font-weight:500}.feature-select button{font-weight:600}.mega-inner{border-radius:10px}.hero-ribs{opacity:.45}
 @media(max-width:600px){.site-nav{gap:8px;padding-inline:12px}.site-nav .relay-wordmark{font-size:19px}.site-nav .header-tools{gap:8px}.site-nav .nav-cta{white-space:nowrap;font-size:11px}.portal-main .hero h1{line-height:1.18}.feature-select button{min-width:0;white-space:normal}.resource-copy h3{font-size:23px}}
+
+body {--heading-font:var(--resq-heading,"Segoe UI",Arial,sans-serif);--body-font:var(--resq-body,"Segoe UI",Arial,sans-serif);}
