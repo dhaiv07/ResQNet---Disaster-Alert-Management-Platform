@@ -2284,3 +2284,5 @@ footer button {
 }
 
 h1,h2,h3{font-family:var(--heading-font);}
+
+h1{letter-spacing:-1.35px}.brand strong,.metric>strong{letter-spacing:-1.3px}
