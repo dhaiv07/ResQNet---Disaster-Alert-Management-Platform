@@ -1,22 +1,16 @@
-@font-face {
-  font-family: Manrope;
-  src: url("/media/manrope.ttf") format("truetype");
-  font-weight: 200 800;
-  font-display: swap;
-}
 :root {
   --relay-red: #145e55;
   --portal-pad: clamp(22px, 2.7vw, 52px);
   --blue: #145e55;
 }
 body {
-  font-family: Manrope, Arial, "Segoe UI", sans-serif;
+  font-family: "Segoe UI", Arial, sans-serif;
 }
 .mast-top,
 .site-nav,
 .portal-main,
 .credits {
-  font-family: Manrope, Arial, sans-serif;
+  font-family: "Segoe UI", Arial, sans-serif;
   color: #182c29;
 }
 .mast-top,
@@ -34,9 +28,9 @@ body {
   background: #123e39;
   color: #fff;
   text-align: center;
-  font-weight: 760;
+  font-weight: 700;
   font-size: clamp(14px, 1.04vw, 20px);
-  letter-spacing: -0.6px;
+  letter-spacing: normal;
 }
 .newsbar a {
   color: inherit;
@@ -60,7 +54,7 @@ body {
   gap: 20px;
   padding: 0 var(--portal-pad);
   font-size: clamp(12px, 0.89vw, 17px);
-  letter-spacing: -0.4px;
+  letter-spacing: normal;
 }
 .utility-links i {
   height: 13px;
@@ -104,7 +98,7 @@ body {
   font-weight: 450;
   white-space: nowrap;
   padding: 0 2px;
-  letter-spacing: -0.35px;
+  letter-spacing: normal;
   color: #182c29;
 }
 .site-nav nav button.active {
@@ -130,42 +124,13 @@ body {
 .relay-wordmark {
   display: inline-flex;
   align-items: center;
-  font-weight: 800;
-  letter-spacing: -1.5px;
+  font-weight: 700;
+  letter-spacing: normal;
   font-size: clamp(22px, 1.4vw, 28px);
   line-height: 1;
 }
-.relay-wordmark > i {
-  position: relative;
-  display: inline-block;
-  width: 1.02em;
-  height: 0.88em;
-  margin-right: 0.05em;
-  transform: skew(-12deg);
-}
-.relay-wordmark > i b {
-  position: absolute;
-  background: currentColor;
-  width: 100%;
-  height: 0.19em;
-  left: 0;
-  transform: skew(37deg) rotate(-16deg);
-  border-radius: 90% 0 0 75%;
-}
-.relay-wordmark i b:nth-child(1) {
-  top: 7%;
-  width: 97%;
-}
-.relay-wordmark i b:nth-child(2) {
-  top: 37%;
-  width: 80%;
-  left: 12%;
-}
-.relay-wordmark i b:nth-child(3) {
-  top: 67%;
-  width: 60%;
-  left: 28%;
-}
+.relay-wordmark .resq-symbol {width:1.2em;height:1.2em;flex:none;margin-right:.2em;}
+.hero .relay-wordmark,.mini-bar .relay-wordmark{--mark-cut:#183b38;}
 .header-tools {
   display: flex;
   align-items: center;
@@ -193,8 +158,8 @@ body {
   gap: 10px;
   white-space: nowrap;
   font-size: clamp(14px, 1.02vw, 19px);
-  font-weight: 760;
-  letter-spacing: -0.55px;
+  font-weight: 700;
+  letter-spacing: normal;
   line-height: 1.3;
   padding: clamp(12px, 0.82vw, 16px) clamp(16px, 1.1vw, 23px);
   border: 1px solid transparent;
@@ -268,7 +233,7 @@ body {
 .mega-grid strong {
   display: block;
   font-size: 17px;
-  letter-spacing: -0.45px;
+  letter-spacing: normal;
 }
 .mega-grid p {
   font-size: 14px;
@@ -391,14 +356,14 @@ body {
 .hero-lockup > span:last-child {
   font-size: clamp(22px, 2.05vw, 40px);
   font-weight: 650;
-  letter-spacing: -1.3px;
+  letter-spacing: normal;
 }
 .hero h1 {
-  font-family: Manrope, Arial, sans-serif;
-  font-weight: 800;
-  font-size: clamp(43px, 3.85vw, 79px);
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-weight: 700;
+  font-size: clamp(38px, 3.4vw, 66px);
   line-height: 1.075;
-  letter-spacing: -0.049em;
+  letter-spacing: normal;
   margin: 0;
   max-width: 15.8em;
   text-wrap: balance;
@@ -406,7 +371,7 @@ body {
 .hero p {
   font-size: clamp(19px, 1.45vw, 29px);
   font-weight: 420;
-  letter-spacing: -0.045em;
+  letter-spacing: normal;
   line-height: 1.5;
   max-width: 50em;
   margin: clamp(20px, 1.7vw, 34px) 0;
@@ -457,15 +422,15 @@ body {
 .unified-section h2,
 .portal-section > h2,
 .bottom-cta h2 {
-  font-size: clamp(34px, 3.3vw, 65px);
+  font-size: clamp(30px, 2.7vw, 52px);
   line-height: 1.1;
-  letter-spacing: -0.05em;
-  font-weight: 780;
+  letter-spacing: normal;
+  font-weight: 700;
   text-wrap: balance;
 }
 .unified-section p {
   font-size: clamp(17px, 1.45vw, 26px);
-  letter-spacing: -0.04em;
+  letter-spacing: normal;
   line-height: 1.55;
   margin-top: clamp(18px, 1.65vw, 32px);
 }
@@ -494,17 +459,16 @@ body {
   align-items: center;
   gap: 14px;
   background: white;
-  border: 2px solid transparent;
-  border-radius: clamp(14px, 1.5vw, 28px);
+  border: 1px solid #dbe3d9;
+  border-radius: 8px;
   padding: clamp(18px, 2.05vw, 40px);
   font-size: clamp(15px, 1.2vw, 24px);
   font-weight: 700;
-  box-shadow: 0 9px 40px #00000006;
+  box-shadow: none;
 }
 .feature-select .chosen {
-  background:
-    linear-gradient(white, white) padding-box,
-    linear-gradient(120deg, #24756a, #658a79) border-box;
+  background: #edf3ed;
+  border-color: #145e55;
 }
 .feature-select svg,
 .red-kicker {
@@ -515,7 +479,8 @@ body {
   display: grid;
   grid-template-columns: 1fr 1fr;
   overflow: hidden;
-  border-radius: clamp(18px, 2vw, 40px);
+  border-radius: 10px;
+  border: 1px solid #dbe3d9;
   background: #fff;
 }
 .feature-copy,
@@ -529,17 +494,17 @@ body {
 .red-kicker {
   font-size: clamp(14px, 1.03vw, 20px);
   font-weight: 650;
-  letter-spacing: -0.045em;
+  letter-spacing: normal;
 }
 .feature-copy h3 {
   font-size: clamp(30px, 2.2vw, 44px);
   font-weight: 450;
-  letter-spacing: -0.05em;
+  letter-spacing: normal;
   line-height: 1.12;
   margin-top: 13px;
 }
 .feature-copy h3 strong {
-  font-weight: 780;
+  font-weight: 700;
 }
 .feature-copy ul {
   list-style: none;
@@ -684,7 +649,7 @@ body {
 .story-copy h3 {
   font-size: clamp(24px, 2.1vw, 41px);
   line-height: 1.16;
-  letter-spacing: -0.05em;
+  letter-spacing: normal;
   max-width: 24em;
 }
 .story-copy p {
@@ -699,7 +664,8 @@ body {
 }
 .resource-cards article {
   background: white;
-  border-radius: clamp(18px, 2vw, 38px);
+  border-radius: 10px;
+  border: 1px solid #dbe3d9;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -786,7 +752,7 @@ body {
 .resource-copy h3 {
   font-size: clamp(21px, 1.7vw, 33px);
   line-height: 1.22;
-  letter-spacing: -0.043em;
+  letter-spacing: normal;
   margin-top: 10px;
 }
 .resource-copy i {
@@ -796,9 +762,9 @@ body {
   margin: clamp(20px, 1.68vw, 32px) 0;
 }
 .resource-copy p {
-  font-size: clamp(16px, 1.45vw, 28px);
+  font-size: clamp(15px, 1.1vw, 20px);
   line-height: 1.42;
-  letter-spacing: -0.04em;
+  letter-spacing: normal;
   margin-bottom: 32px;
 }
 .resource-copy .red-action {
@@ -855,7 +821,7 @@ body {
   gap: 5px;
   font-size: clamp(13px, 1.02vw, 19px);
   margin: 12px 0;
-  letter-spacing: -0.03em;
+  letter-spacing: normal;
 }
 .credits {
   max-width: 920px;
@@ -917,7 +883,7 @@ body {
   background: #24756a;
 }
 .ops-red .page-heading h1 {
-  font-weight: 780;
+  font-weight: 700;
 }
 .hazard-square.earthquake {
   background: #feecef;
@@ -1044,7 +1010,7 @@ body {
     font-size: 11px;
     line-height: 1.4;
     gap: 7px;
-    letter-spacing: -0.25px;
+    letter-spacing: normal;
   }
   .newsbar > span {
     max-width: 160px;
@@ -1115,8 +1081,8 @@ body {
     padding: 55px 22px 80px;
   }
   .hero h1 {
-    font-size: clamp(38px, 9vw, 49px);
-    letter-spacing: -0.055em;
+    font-size: clamp(32px, 8vw, 42px);
+    letter-spacing: normal;
     line-height: 1.05;
     text-wrap: initial;
     max-width: 12em;
@@ -1144,7 +1110,7 @@ body {
   }
   .unified-section h2,
   .portal-section > h2 {
-    font-size: 32px;
+    font-size: 28px;
   }
   .unified-section p {
     font-size: 16px;
@@ -1500,3 +1466,9 @@ body {
   font-size: 12.5px;
   color: #5d6a7e;
 }
+
+/* ResQNet visual identity: compact civic-service typography and card treatments. */
+.portal-main .hero h1,.portal-main h2,.portal-main h3{font-family:var(--heading-font,"Segoe UI",Arial,sans-serif);font-weight:600;letter-spacing:-.015em;line-height:1.18}
+.portal-main .hero p,.portal-main .resource-copy p,.portal-main .unified-section p{letter-spacing:normal;font-weight:400;line-height:1.6}
+.feature-copy h3 strong{font-weight:600}.feature-copy li{font-weight:500}.red-action,.outline-action{font-weight:600;border-radius:5px}.resource-copy i{background:#658a79;height:2px}.relay-wordmark{font-family:var(--heading-font,"Segoe UI",Arial,sans-serif);font-weight:700;letter-spacing:-.015em}.site-nav nav button{font-weight:500}.feature-select button{font-weight:600}.mega-inner{border-radius:10px}.hero-ribs{opacity:.45}
+@media(max-width:600px){.site-nav{gap:8px;padding-inline:12px}.site-nav .relay-wordmark{font-size:19px}.site-nav .header-tools{gap:8px}.site-nav .nav-cta{white-space:nowrap;font-size:11px}.portal-main .hero h1{line-height:1.18}.feature-select button{min-width:0;white-space:normal}.resource-copy h3{font-size:23px}}
