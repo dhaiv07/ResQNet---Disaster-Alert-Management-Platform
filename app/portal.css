@@ -1474,3 +1474,6 @@ body {
 @media(max-width:600px){.site-nav{gap:8px;padding-inline:12px}.site-nav .relay-wordmark{font-size:19px}.site-nav .header-tools{gap:8px}.site-nav .nav-cta{white-space:nowrap;font-size:11px}.portal-main .hero h1{line-height:1.18}.feature-select button{min-width:0;white-space:normal}.resource-copy h3{font-size:23px}}
 
 body {--heading-font:var(--resq-heading,"Segoe UI",Arial,sans-serif);--body-font:var(--resq-body,"Segoe UI",Arial,sans-serif);}
+
+/* Restore earlier letter-spacing while retaining the updated font family and logo. */
+.newsbar{letter-spacing:-.6px}.utility-links{letter-spacing:-.4px}.site-nav nav button{letter-spacing:-.35px}.relay-wordmark{letter-spacing:-.045em}.red-action,.outline-action,.bottom-cta .action-row>a{letter-spacing:-.55px}.mega-grid strong{letter-spacing:-.45px}.hero-lockup>span:last-child{letter-spacing:-1.3px}.red-kicker{letter-spacing:-.045em}
