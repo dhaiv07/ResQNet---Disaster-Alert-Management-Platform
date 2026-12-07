@@ -44,3 +44,27 @@ export function simulate(input:Config,respond=true):Frame[]{
  }
  return frames;
 }
+
+export type StrategyLimits={maxTeams:number;maxStock:number;minDelay:number;maxDelay:number;budget:number};
+export type Strategy={config:Config;cost:number;completed:number;reported:number;unmet:number;pending:number;completion:number;pareto:boolean};
+export const strategyDefaults:StrategyLimits={maxTeams:12,maxStock:150,minDelay:0,maxDelay:6,budget:24};
+// Abstract exercise cost, not currency: team=1, each 25% stock=1, each hour of readiness improvement below 12h=1.
+export function strategyCost(c:Config){return c.teams+c.stock/25+12-c.delay;}
+function samples(lo:number,hi:number,step:number){return [...new Set([lo,...Array.from({length:Math.floor((hi-lo)/step)+1},(_,i)=>lo+i*step),hi])].sort((a,b)=>a-b);}
+export function strategyCandidates(base:Config,l:StrategyLimits):Config[]{
+ for(const [key,min,max] of [["maxTeams",1,20],["maxStock",25,200],["minDelay",0,12],["maxDelay",0,12],["budget",1,40]] as const){if(!Number.isInteger(l[key])||l[key]<min||l[key]>max)throw Error("Invalid "+key);}
+ if(l.minDelay>l.maxDelay)throw Error("Earliest response must not exceed latest response.");
+ const out:Config[]=[];
+ for(const teams of samples(1,l.maxTeams,4))for(const stock of samples(25,l.maxStock,50))for(const delay of samples(l.minDelay,l.maxDelay,3)){
+ const c={...base,teams,stock,delay};if(strategyCost(c)<=l.budget)out.push(c);
+ }
+ return out;
+}
+export function evaluateStrategy(c:Config):Strategy{
+ const f=simulate(c)[HOURS];return {config:c,cost:strategyCost(c),completed:f.resolved,reported:f.reported,unmet:f.shortfall,pending:f.waiting+f.assigned,completion:f.reported?100*f.resolved/f.reported:0,pareto:false};
+}
+// Lexicographic preference: more completed people, fewer unmet kits, lower abstract cost.
+export function rankStrategies(input:Strategy[]):Strategy[]{
+ const dominates=(a:Strategy,b:Strategy)=>a.completed>=b.completed&&a.unmet<=b.unmet&&a.cost<=b.cost&&(a.completed>b.completed||a.unmet<b.unmet||a.cost<b.cost);
+ return input.map(b=>({...b,pareto:!input.some(a=>dominates(a,b))})).sort((a,b)=>b.completed-a.completed||a.unmet-b.unmet||a.cost-b.cost||a.config.teams-b.config.teams||a.config.stock-b.config.stock||a.config.delay-b.config.delay);
+}
