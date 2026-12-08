@@ -7,7 +7,7 @@ on:
 jobs:
   acquire:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -17,6 +17,7 @@ jobs:
       - run: python -m py_compile ml/hazard-risk/*.py
       - run: python ml/hazard-risk/acquire.py
       - run: python ml/hazard-risk/audit.py
+      - run: python ml/hazard-risk/enrich.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
