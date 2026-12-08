@@ -1,0 +1,21 @@
+name: Hazard research data audit
+on:
+  workflow_dispatch:
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pandas==2.2.3
+      - run: python -m py_compile ml/hazard-risk/*.py
+      - run: python ml/hazard-risk/acquire.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hazard-source-audit
+          path: risk-data/raw/
+          retention-days: 7
