@@ -1,0 +1,28 @@
+name: Hazard research data audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/supervised-hazard-intelligence]
+    paths: ['ml/hazard-risk/**', '.github/workflows/hazard-audit.yml']
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pandas==2.2.3 shapely==2.1.1
+      - run: python -m py_compile ml/hazard-risk/*.py
+      - run: python ml/hazard-risk/acquire.py
+      - run: python ml/hazard-risk/audit.py
+      - run: python ml/hazard-risk/enrich.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hazard-source-audit
+          path: |
+            risk-data/raw/
+            risk-data/audit/
+          retention-days: 7

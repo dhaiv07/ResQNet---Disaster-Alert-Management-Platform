@@ -1,0 +1,25 @@
+name: Himalayan exploratory hazard experiment
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/supervised-hazard-intelligence]
+    paths: ['ml/hazard-risk/himalaya.py','ml/hazard-risk/benchmark_background.py','.github/workflows/himalayan-experiment.yml']
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r ml/hazard-risk/requirements.txt shapely==2.1.1
+      - run: python -m py_compile ml/hazard-risk/*.py
+      - run: python ml/hazard-risk/himalaya.py
+      - run: python ml/hazard-risk/benchmark_background.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: himalayan-research-results
+          path: risk-data/experiment/
+          retention-days: 7

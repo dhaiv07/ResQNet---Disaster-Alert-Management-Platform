@@ -1,0 +1,137 @@
+{
+  "sourceRun": 48020464522,
+  "sourceCommit": "24e3758912f91744377c69d2a138d9bbbfdf12eb",
+  "coverage": {
+    "raw_reports": 884,
+    "selected": 92,
+    "samples": 420,
+    "counts": {
+      "reported_event": {
+        "HP": 26,
+        "JK": 36,
+        "UK": 30
+      },
+      "unlabeled_background": {
+        "HP": 96,
+        "JK": 120,
+        "UK": 112
+      }
+    },
+    "failures": [],
+    "rejected": {
+      "rain_missing": 0,
+      "soil_missing": 0,
+      "near_report": 40
+    },
+    "weather": "Open-Meteo ERA5-Seamless historical reanalysis; not real-time archived forecast",
+    "terrain": "Copernicus DEM elevation API; approximate 2 km central-difference gradient; not SRTM",
+    "target": "catalog report vs unlabeled matched background; no confirmed negatives"
+  },
+  "benchmark": {
+    "status": "retrospective_report_background_only",
+    "target": "reported event vs unlabeled matched date",
+    "not_probability": true,
+    "selected_by_validation": "xgboost",
+    "features": [
+      "rain_24h_mm",
+      "rain_72h_mm",
+      "rain_7d_mm",
+      "rain_14d_mm",
+      "soil_moisture",
+      "elevation_m",
+      "terrain_gradient_deg"
+    ],
+    "split_date": "2017-01-26 00:00:00",
+    "train_rows": 148,
+    "train_groups": 31,
+    "scores": {
+      "rainfall_logistic": {
+        "validation": {
+          "rows": 70,
+          "groups": 15,
+          "reported": 15,
+          "sample_prevalence": 0.21428571428571427,
+          "average_precision": 0.4943050835290914,
+          "roc_auc": 0.7890909090909091,
+          "precision": 0.3333333333333333,
+          "recall": 0.06666666666666667,
+          "f1": 0.1111111111111111
+        },
+        "JK": {
+          "rows": 156,
+          "groups": 36,
+          "reported": 36,
+          "sample_prevalence": 0.23076923076923078,
+          "average_precision": 0.4994546038102,
+          "roc_auc": 0.7016203703703704,
+          "precision": 0.6153846153846154,
+          "recall": 0.2222222222222222,
+          "f1": 0.32653061224489793
+        }
+      },
+      "xgboost": {
+        "validation": {
+          "rows": 70,
+          "groups": 15,
+          "reported": 15,
+          "sample_prevalence": 0.21428571428571427,
+          "average_precision": 0.33654155858542695,
+          "roc_auc": 0.6642424242424243,
+          "precision": 0.3333333333333333,
+          "recall": 0.3333333333333333,
+          "f1": 0.3333333333333333
+        },
+        "JK": {
+          "rows": 156,
+          "groups": 36,
+          "reported": 36,
+          "sample_prevalence": 0.23076923076923078,
+          "average_precision": 0.47279001219007033,
+          "roc_auc": 0.7744212962962963,
+          "precision": 0.5,
+          "recall": 0.4166666666666667,
+          "f1": 0.45454545454545453
+        }
+      },
+      "lightgbm": {
+        "validation": {
+          "rows": 70,
+          "groups": 15,
+          "reported": 15,
+          "sample_prevalence": 0.21428571428571427,
+          "average_precision": 0.31359011647426593,
+          "roc_auc": 0.629090909090909,
+          "precision": 0.3125,
+          "recall": 0.3333333333333333,
+          "f1": 0.3225806451612903
+        },
+        "JK": {
+          "rows": 156,
+          "groups": 36,
+          "reported": 36,
+          "sample_prevalence": 0.23076923076923078,
+          "average_precision": 0.46135124644111364,
+          "roc_auc": 0.7262731481481481,
+          "precision": 0.45454545454545453,
+          "recall": 0.2777777777777778,
+          "f1": 0.3448275862068966
+        }
+      }
+    },
+    "shap_mean_absolute_raw_margin": {
+      "rain_24h_mm": 1.291299819946289,
+      "rain_72h_mm": 0.37389853596687317,
+      "rain_7d_mm": 0.11988550424575806,
+      "rain_14d_mm": 0.3284461498260498,
+      "soil_moisture": 0.2759353816509247,
+      "elevation_m": 0.011461111716926098,
+      "terrain_gradient_deg": 0.003798136720433831
+    },
+    "limitations": [
+      "Unknown background labels; metrics are not disaster detection accuracy.",
+      "Case selection and reporting bias; small sample; historical reanalysis not operational forecast.",
+      "Static terrain matched within event sites; cannot infer causal terrain susceptibility.",
+      "J&K held out geographically, not necessarily later in time."
+    ]
+  }
+}

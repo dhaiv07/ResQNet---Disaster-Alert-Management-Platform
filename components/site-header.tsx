@@ -113,6 +113,7 @@ const topics = [
   {
     group: "Decision support",
     items: [
+      ["Landslide research intelligence", "Compare Himalayan ML benchmarks and SHAP explanations.", "/landslide-research"],
       ["Disaster digital twin", "Run isolated 24-hour disaster response exercises.", "/digital-twin"],
       ["Environmental anomaly intelligence", "Explore trained district ML models and recent weather assessments.", "/anomaly"],
       [
