@@ -1,0 +1,17 @@
+name: Landslide research dashboard checks
+on:
+  push:
+    branches: [feature/supervised-hazard-intelligence]
+    paths: ['app/landslide-research/**','components/site-header.tsx','.github/workflows/landslide-dashboard.yml']
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run typecheck
+      - run: node -e 'const {coverage:c,benchmark:b}=require("./app/landslide-research/results.json"); if(c.samples!==420 || c.selected!==92 || b.scores.xgboost.JK.rows!==156 || !b.not_probability || Object.keys(b.shap_mean_absolute_raw_margin).length!==7) throw Error("Unexpected research snapshot")'
