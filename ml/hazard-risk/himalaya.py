@@ -50,12 +50,12 @@ def main():
     # Bound external requests; deterministic sample across each region, not chosen by outcomes.
     selected=pd.concat([v.sample(min(65,len(v)),random_state=42) for _,v in selected.groupby("region")])
     print("HIMALAYAN_SCREEN "+json.dumps({"raw":len(raw),"regional_reports":d.region.value_counts().to_dict(),"selected":selected.region.value_counts().to_dict()}),flush=True)
-    rows=[];errors=[]
+    rows=[];errors=[]; rejected={"rain_missing":0,"soil_missing":0,"near_report":0}; checked=0
     for _,r in selected.iterrows():
         try:
             offsets=[0,-28,28,-56,56]
             day=r.day
-            params=dict(latitude=r.latitude,longitude=r.longitude,start_date=str((day-pd.Timedelta(days=70)).date()),end_date=str((day+pd.Timedelta(days=55)).date()),daily="precipitation_sum",hourly="soil_moisture_0_to_7cm",models="era5_land",timezone="Asia/Kolkata")
+            params=dict(latitude=r.latitude,longitude=r.longitude,start_date=str((day-pd.Timedelta(days=70)).date()),end_date=str((day+pd.Timedelta(days=55)).date()),daily="precipitation_sum",hourly="soil_moisture_0_to_7cm",models="era5_seamless",timezone="Asia/Kolkata")
             w=get("https://archive-api.open-meteo.com/v1/archive",params)
             rain=pd.Series(w["daily"]["precipitation_sum"],index=pd.to_datetime(w["daily"]["time"]),dtype=float)
             soil=pd.Series(w["hourly"]["soil_moisture_0_to_7cm"],index=pd.to_datetime(w["hourly"]["time"]),dtype=float).resample("D").mean()
@@ -71,16 +71,25 @@ def main():
             near=d[(abs(d.latitude-r.latitude)<=.2)&(abs(d.longitude-r.longitude)<=.2)].day
             for offset in offsets:
                 target=day+pd.Timedelta(days=offset)
-                if offset and any(abs((x-target).days)<=7 for x in near):continue
+                if offset and any(abs((x-target).days)<=7 for x in near):
+                    rejected["near_report"]+=1;continue
                 win=rain.reindex(pd.date_range(target-pd.Timedelta(days=14),periods=14))
                 sm=soil.get(target-pd.Timedelta(days=1),np.nan)
-                if win.isna().any() or not np.isfinite(sm):continue
+                if win.isna().any():
+                    rejected["rain_missing"]+=1;continue
+                if not np.isfinite(sm):
+                    rejected["soil_missing"]+=1;continue
                 rows.append(dict(group=str(r.event_id),region=r.region,cell=r.cell,report_day=str(day.date()),target_day=str(target.date()),sample="reported_event" if offset==0 else "unlabeled_background",rain_24h_mm=win.iloc[-1],rain_72h_mm=win.iloc[-3:].sum(),rain_7d_mm=win.iloc[-7:].sum(),rain_14d_mm=win.sum(),soil_moisture=sm,elevation_m=z[0],terrain_gradient_deg=slope))
         except Exception as e:errors.append({"event":str(r.event_id),"error":str(e)})
+        checked+=1
+        if checked<=3 or checked%10==0:
+            print("ENRICHMENT_PROGRESS "+json.dumps({"checked":checked,"total":len(selected),"rows":len(rows),"rejected":rejected,"errors":len(errors)}),flush=True)
+        if checked==5 and not rows:raise ValueError("No usable rows in first five sites; inspect missing-feature diagnostics before continuing")
         time.sleep(.5)
-    frame=pd.DataFrame(rows)
+    frame=pd.DataFrame(rows,columns=["group","region","cell","report_day","target_day","sample","rain_24h_mm","rain_72h_mm","rain_7d_mm","rain_14d_mm","soil_moisture","elevation_m","terrain_gradient_deg"])
     frame.to_csv(OUT/"samples.csv",index=False)
-    summary={"raw_reports":len(raw),"selected":len(selected),"samples":len(frame),"counts":frame.groupby(["region","sample"]).size().unstack(fill_value=0).to_dict() if len(frame) else {},"failures":errors,"weather":"Open-Meteo ERA5-Land historical reanalysis; not real-time archived forecast","terrain":"Copernicus DEM elevation API; approximate 2 km central-difference gradient; not SRTM","target":"catalog report vs unlabeled matched background; no confirmed negatives"}
+    summary={"raw_reports":len(raw),"selected":len(selected),"samples":len(frame),"counts":frame.groupby(["region","sample"]).size().unstack(fill_value=0).to_dict() if len(frame) else {},"failures":errors,"rejected":rejected,"weather":"Open-Meteo ERA5-Seamless historical reanalysis; not real-time archived forecast","terrain":"Copernicus DEM elevation API; approximate 2 km central-difference gradient; not SRTM","target":"catalog report vs unlabeled matched background; no confirmed negatives"}
     (OUT/"coverage.json").write_text(json.dumps(summary,indent=2))
     print("EXPERIMENT_COVERAGE "+json.dumps(summary),flush=True)
+    if frame.empty:raise ValueError("No complete feature rows; benchmark blocked")
 if __name__=="__main__":main()
