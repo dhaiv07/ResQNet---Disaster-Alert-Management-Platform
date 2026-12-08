@@ -1,6 +1,9 @@
 name: Hazard research data audit
 on:
   workflow_dispatch:
+  push:
+    branches: [feature/supervised-hazard-intelligence]
+    paths: ['ml/hazard-risk/**', '.github/workflows/hazard-audit.yml']
 jobs:
   acquire:
     runs-on: ubuntu-latest
