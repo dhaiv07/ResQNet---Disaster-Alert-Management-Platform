@@ -13,12 +13,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install pandas==2.2.3
+      - run: pip install pandas==2.2.3 shapely==2.1.1
       - run: python -m py_compile ml/hazard-risk/*.py
       - run: python ml/hazard-risk/acquire.py
+      - run: python ml/hazard-risk/audit.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: hazard-source-audit
-          path: risk-data/raw/
+          path: |
+            risk-data/raw/
+            risk-data/audit/
           retention-days: 7
