@@ -857,3 +857,9 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.incident-evidence { border: 1px solid #d4e0d9; border-radius: 12px; padding: 14px; margin: 14px 0; }
+.incident-evidence h3 { margin: 0 0 8px; font-size: 1rem; }
+.incident-evidence p { font-size: .875rem; line-height: 1.5; margin: 6px 0; }
+.incident-evidence .evidence-row { border-top: 1px solid #d4e0d9; padding: 10px 0; overflow-wrap: anywhere; }
+.incident-evidence textarea { min-height: 84px; width: 100%; }
