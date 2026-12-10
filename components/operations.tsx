@@ -141,7 +141,7 @@ export function Operations({
                       <span>
                         <strong>{i.title}</strong>
                         <small>
-                          {i.id} · {i.source}{i.source === "Citizen report" ? " · Unverified" : ""}
+                          {i.id} · {i.source}{i.source === "Citizen report" ? " · " + (i.review?.outcome || "Unverified") : ""}
                         </small>
                       </span>
                     </div>
