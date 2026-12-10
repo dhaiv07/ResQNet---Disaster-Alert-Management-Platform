@@ -1,0 +1,23 @@
+name: Incident verification checks
+on:
+  push:
+    branches: [feature/incident-verification]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'lib/incident-verification.ts'
+      - 'components/workflow-dialog.tsx'
+      - 'app/api/workspace/route.ts'
+      - 'tests/incident-verification.test.mjs'
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: node --experimental-strip-types --test tests/incident-verification.test.mjs tests/digital-twin.test.mjs

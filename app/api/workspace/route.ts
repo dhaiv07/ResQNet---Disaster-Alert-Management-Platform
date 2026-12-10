@@ -1,6 +1,7 @@
 import { workspaceStore } from "@/lib/workspace-store";
 import { WorkspaceAccessError } from "@/lib/workspace";
 import { initial, MAX_ALERTS, type Bulletin, type Mode, type State } from "@/lib/response";
+import { requiresEvidenceReview, validReviewNote } from "@/lib/incident-verification";
 import { applyAction } from "@/lib/actions";
 import { resetDemoState, simulateDistrictScenario } from "@/lib/demo-scenario";
 import { recordedEarthquakes } from "@/lib/seismic";
@@ -146,6 +147,11 @@ export async function POST(req: Request) {
         return json({ error: e instanceof Error ? e.message : "Choose a valid district." }, 400);
       }
     } else {
+      if (action.type === "assign") {
+        const incident = nextState.incidents.find(i => i.id === action.incident);
+        if (incident && requiresEvidenceReview(incident, mode) && !validReviewNote(action.reviewNote))
+          return json({ error: "Review the citizen report evidence and provide a review note before assignment." }, 400);
+      }
       try {
         result = applyAction(nextState, action, now);
       } catch (e) {
