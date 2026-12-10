@@ -1,4 +1,6 @@
 import { workspaceStore } from "@/lib/workspace-store";
+import { mayWrite, validOutcome, summarizeHistory } from "@/lib/review-policy";
+import type { Actor } from "@/lib/workspace";
 import { WorkspaceAccessError } from "@/lib/workspace";
 import { initial, MAX_ALERTS, type Bulletin, type Mode, type State } from "@/lib/response";
 import { requiresEvidenceReview, validReviewNote } from "@/lib/incident-verification";
@@ -13,8 +15,17 @@ export const maxDuration = 60;
 
 const json = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
-const reply = (revision: number, state: State) =>
-  json({ revision, state, storage: workspaceStore.kind });
+function visibleState(state: State, actor: Actor) {
+  return {...state, incidents: state.incidents.map(i => {
+    const {reporterId, review, ...publicIncident} = i;
+    void reporterId;
+    const {reviewerId, note, ...publicReview} = review || {reviewerId:undefined,note:undefined};
+    void reviewerId;
+    return {...publicIncident, ...(review ? {review:{...publicReview, ...(actor.role==="coordinator" ? {note} : {})}} : {}), ...(actor.role==="coordinator" ? {reportHistory:summarizeHistory(state.incidents,i)} : {})};
+  })};
+}
+const reply = (revision: number, state: State, actor: Actor) =>
+  json({ revision, state:visibleState(state,actor), storage: workspaceStore.kind, role:actor.role });
 
 function modeOf(req: Request): Mode {
   return new URL(req.url).searchParams.get("mode") === "live" ? "live" : "demo";
@@ -35,9 +46,9 @@ async function read(mode: Mode) {
 export async function GET(req: Request) {
   try {
     const mode = modeOf(req);
-    await workspaceStore.authorize(req, mode);
+    const actor = await workspaceStore.authorize(req, mode);
     const { revision, state } = await read(mode);
-    return reply(revision, state);
+    return reply(revision, state, actor);
   } catch (error) {
     if (error instanceof WorkspaceAccessError) return json({ error: error.message }, error.status);
     console.error("[resqnet] workspace read failed", error);
@@ -126,6 +137,7 @@ export async function POST(req: Request) {
     }
     if (!input || typeof input !== "object" || Array.isArray(input)) return json({ error: "Invalid action." }, 400);
     const action = input as Record<string, unknown>;
+    if (!mayWrite(mode,action.type,actor.role)) return json({error:"Only authorized coordinators can change live operations."},403);
     const { revision, state } = await read(mode);
     if (action.revision !== revision)
       return json({ error: "The workspace changed. Review the latest data and try again." }, 409);
@@ -134,7 +146,7 @@ export async function POST(req: Request) {
     let result: unknown;
     if (action.type === "weather") {
       if (mode !== "live") return json({ error: "Official feeds are available in the live workspace." }, 400);
-      if (now - nextState.weatherAt < 300000) return reply(revision, nextState);
+      if (now - nextState.weatherAt < 300000) return reply(revision, nextState, actor);
       await refreshFeeds(nextState, now);
     } else if (action.type === "reset-demo") {
       if (mode !== "demo") return json({ error: "Only the exercise workspace can be reset." }, 400);
@@ -146,6 +158,13 @@ export async function POST(req: Request) {
       } catch (e) {
         return json({ error: e instanceof Error ? e.message : "Choose a valid district." }, 400);
       }
+    } else if (action.type === "review-incident") {
+      const incident = nextState.incidents.find(i=>i.id===action.incident);
+      if (!incident || !validOutcome(action.outcome) || !validReviewNote(action.reviewNote))
+        return json({error:"Choose a valid review outcome and explain the evidence."},400);
+      if (mode==="live" && incident.reporterId===actor.id)
+        return json({error:"A different coordinator must review your own report."},403);
+      incident.review={outcome:action.outcome, note:action.reviewNote.trim(), at:now, reviewerId:actor.id};
     } else {
       if (action.type === "assign") {
         const incident = nextState.incidents.find(i => i.id === action.incident);
@@ -154,6 +173,7 @@ export async function POST(req: Request) {
       }
       try {
         result = applyAction(nextState, action, now);
+        if (action.type==="report" && workspaceStore.kind==="supabase") nextState.incidents[0].reporterId=actor.id;
       } catch (e) {
         return json({ error: e instanceof Error ? e.message : "Check the submitted details." }, 400);
       }
@@ -161,7 +181,7 @@ export async function POST(req: Request) {
     if (!(await workspaceStore.save(mode, revision, nextState)))
       return json({ error: "Another operator updated this workspace. Review and retry." }, 409);
     if (action.type !== "weather") await workspaceStore.log(mode, actor, action).catch(() => undefined);
-    return json({ revision: revision + 1, state: nextState, storage: workspaceStore.kind, result });
+    return json({ revision: revision + 1, state: visibleState(nextState,actor), storage: workspaceStore.kind, role:actor.role, result });
   } catch (error) {
     if (error instanceof WorkspaceAccessError) return json({ error: error.message }, error.status);
     console.error("[resqnet] workspace write failed", error);
