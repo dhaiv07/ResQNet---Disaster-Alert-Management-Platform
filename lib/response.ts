@@ -49,6 +49,7 @@ export type Incident = {
   team?: string;
   /** Private server-side reporter identifier; never returned in public snapshots. */
   reporterId?: string;
+  reportHistory?: { total:number; corroborated:number; contradicted:number; unverified:number } | null;
   photo?: { description: string; assessment: "Visual context only" | "Unavailable"; at: number };
   review?: { outcome: "Corroborated" | "Unverified" | "Contradicted"; at: number; note: string; reviewerId?: string };
   /** Exact report position when the reporter shared device location. */
