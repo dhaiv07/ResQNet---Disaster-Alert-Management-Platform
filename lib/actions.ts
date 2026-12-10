@@ -102,7 +102,7 @@ export function applyAction(s: State, a: Record<string, unknown>, now: number) {
       if (severity !== "Moderate")
         notify(
           (severity === "Critical" ? "Critical " : "High-priority ") + kind.toLowerCase() + " report · " + district,
-          title + " · " + people.toLocaleString("en-IN") + " people affected. " + details,
+          "Unverified citizen report: " + title + " · " + people.toLocaleString("en-IN") + " people reportedly affected. " + details,
           district,
           severity,
           "incident",
