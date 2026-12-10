@@ -63,7 +63,7 @@ const descriptions: Record<string, string> = {
     "Track district demand and redirect surplus supplies to areas in need.",
   "Alert center": "Send district updates and receive response notifications.",
 };
-type Snapshot = { state: State; revision: number; storage?: StorageKind };
+type Snapshot = { state: State; revision: number; storage?: StorageKind; role?: "coordinator" | "citizen" };
 /** Radius for "near you" alerts around the device location. */
 const NEAR_KM = 25;
 const slug = (s: string) => s.toLowerCase().replaceAll(" ", "-");
@@ -674,6 +674,7 @@ export default function Dashboard({ start }: { start: number }) {
           s={s}
           now={now}
           mode={mode}
+          coordinator={snap.role === "coordinator"}
           changeMode={switchMode}
           district={filter}
           pickDistrict={setFilter}

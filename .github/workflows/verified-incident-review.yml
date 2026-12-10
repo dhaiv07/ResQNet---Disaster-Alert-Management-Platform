@@ -1,0 +1,23 @@
+name: Verified incident review checks
+on:
+  push:
+    branches: [feature/verified-incident-review]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'lib/review-policy.ts'
+      - 'app/api/incident-photo/**'
+      - 'app/api/workspace/**'
+      - 'components/workflow-dialog.tsx'
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: node --experimental-strip-types --test tests/review-policy.test.mjs tests/incident-verification.test.mjs tests/digital-twin.test.mjs

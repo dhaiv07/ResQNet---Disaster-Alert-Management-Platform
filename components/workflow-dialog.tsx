@@ -15,6 +15,8 @@ import {
   type Move,
   type State,
 } from "../lib/response";
+import { outcomes, type ReviewOutcome } from "../lib/review-policy";
+import { browserAuth } from "../lib/browser-auth";
 import { incidentEvidence, requiresEvidenceReview, validReviewNote } from "../lib/incident-verification";
 import { assessDistrict, status as assessmentStatus, type Assessment } from "../app/anomaly/regional";
 import type { Model } from "../app/anomaly/inference";
@@ -56,6 +58,7 @@ type Props = {
   s: State;
   now: number;
   mode: string;
+  coordinator: boolean;
   changeMode: (m: "demo" | "live") => void;
   district: string;
   pickDistrict: (s: string) => void;
@@ -99,6 +102,7 @@ export function WorkflowDialog({
   s,
   now,
   mode,
+  coordinator,
   changeMode,
   district,
   pickDistrict,
@@ -141,6 +145,11 @@ export function WorkflowDialog({
     );
 
   const [reviewNote, setReviewNote] = useState("");
+  const [outcome, setOutcome] = useState<ReviewOutcome>("Unverified");
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoResult, setPhotoResult] = useState("");
+  const canReview = mode === "demo" || coordinator;
   const [weatherEvidence, setWeatherEvidence] = useState<Assessment | null>(null);
   const [weatherBusy, setWeatherBusy] = useState(false);
   const [weatherError, setWeatherError] = useState("");
@@ -160,6 +169,23 @@ export function WorkflowDialog({
       setWeatherEvidence(await assessDistrict(i.district, districtModel));
     } catch { setWeatherError("Weather assessment unavailable; this does not disprove the report."); }
     finally { setWeatherBusy(false); }
+  }
+  async function analyzePhoto() {
+    if (!i || !photo || photoBusy) return;
+    setPhotoBusy(true); setPhotoResult("");
+    try {
+      const auth = await browserAuth();
+      const session = await auth?.auth.getSession();
+      const token = session?.data.session?.access_token;
+      if (!token) throw Error("Sign in as a coordinator.");
+      const form = new FormData();
+      form.set("incident",i.id); form.set("photo",photo);
+      const response = await fetch("/api/incident-photo",{method:"POST",headers:{Authorization:"Bearer "+token},body:form});
+      const result = await response.json();
+      if (!response.ok) throw Error(result.error || "Image assessment unavailable.");
+      setPhotoResult(result.description);
+    } catch(e) {setPhotoResult(e instanceof Error ? e.message : "Image assessment unavailable.");}
+    finally {setPhotoBusy(false);}
   }
   // Figures as they were when the editor opened, for the stale-write check.
   const [originalStock] = useState(s.stock);
@@ -399,7 +425,7 @@ export function WorkflowDialog({
             </div>
             <section className="incident-evidence">
               <h3>Multi-source incident verification</h3>
-              <p><b>{mode === "demo" ? "Exercise evidence only" : "Unverified · human review required"}</b></p>
+              <p><b>{mode === "demo" ? "Exercise evidence only" : (i.review?.outcome || "Unverified") + " · human review"}</b></p>
               <p>These checks provide context, not proof of an actual disaster. Missing evidence must not delay urgent contact with emergency services.</p>
               {evidence.map(row => <div className="evidence-row" key={row.source}>
                 <strong>{row.source} · {row.status}</strong><p>{row.detail}</p>
@@ -411,10 +437,22 @@ export function WorkflowDialog({
                 {weatherError && <p role="status">{weatherError}</p>}
                 {weatherEvidence && <p role="status">{assessmentStatus({assessment:weatherEvidence}, now)} · score {weatherEvidence.score.toFixed(4)} · {weatherEvidence.date}. Neither result confirms or rules out a disaster.</p>}
               </div>}
-              {needsReview && i.status === "Open" && rec?.choice && <label className="field">
-                <span>Review rationale (required for assignment)</span>
+              {i.review && <div className="evidence-row"><strong>Recorded review: {i.review.outcome}</strong><p>{dateTime(i.review.at)} IST</p>{coordinator && <p>{i.review.note}</p>}</div>}
+              {coordinator && <div className="evidence-row"><strong>Reporter history (prior reports only)</strong><p>{i.reportHistory ? i.reportHistory.total+" previous · "+i.reportHistory.corroborated+" corroborated · "+i.reportHistory.contradicted+" contradicted · "+i.reportHistory.unverified+" unverified" : "No linked history for this record."}</p><p>Review context only; no automatic penalty or priority adjustment.</p></div>}
+              {mode==="live" && coordinator && <div className="evidence-row">
+                <strong>Photo evidence · optional AI visual assessment</strong>
+                <p>Only use an authorized image, without identifiable people or private information. The selected file is sent to Gemini for visual analysis; it is not stored by ResQNet. This cannot establish capture time, location or authenticity.</p>
+                <input aria-label="Evidence photo" type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{setPhoto(e.target.files?.[0]||null);setPhotoResult("");}}/>
+                <button className="small-btn" disabled={!photo||photoBusy} onClick={()=>void analyzePhoto()}>{photoBusy?"Analyzing…":"Send image for AI assessment"}</button>
+                {photoResult && <p role="status">{photoResult}</p>}
+              </div>}
+              {mode==="live" && !coordinator && <p>Only authorized coordinators may record reviews or approve assignments.</p>}
+              {canReview && <label className="field"><span>Review outcome</span><select value={outcome} onChange={e=>setOutcome(e.target.value as ReviewOutcome)}>{outcomes.map(o=><option key={o}>{o}</option>)}</select></label>}
+              {canReview && <label className="field">
+                <span>Review rationale (required for review or live assignment)</span>
                 <textarea value={reviewNote} onChange={e => setReviewNote(e.target.value)} maxLength={600} placeholder="Describe evidence reviewed or urgency requiring precautionary response."/>
               </label>}
+              {canReview && <button className="small-btn" disabled={working||!validReviewNote(reviewNote)} onClick={()=>void save({type:"review-incident",incident:i.id,outcome,reviewNote:reviewNote.trim()},"Incident review recorded.")}>Record review outcome</button>}
             </section>
             <div className="factor-head">
               <h3>Priority breakdown</h3>
@@ -460,7 +498,7 @@ export function WorkflowDialog({
               </p>
             )}
             <div className="dialog-actions">
-              {i.status !== "Resolved" && (
+              {canReview && i.status !== "Resolved" && (
                 <button
                   className="btn"
                   disabled={working}
@@ -474,7 +512,7 @@ export function WorkflowDialog({
                   Mark resolved
                 </button>
               )}
-              {rec?.choice && (
+              {canReview && rec?.choice && (
                 <button
                   className="btn primary"
                   disabled={working || (needsReview && !validReviewNote(reviewNote))}
