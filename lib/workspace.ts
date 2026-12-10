@@ -2,7 +2,7 @@ import type { Mode, State } from "./response";
 
 export type Snapshot = { state: State; revision: number };
 export type StorageKind = "supabase" | "local-file" | "memory";
-export type Actor = { id: string; email: string | null };
+export type Actor = { id: string; email: string | null; role: "coordinator" | "citizen" };
 
 export interface WorkspaceStore {
   kind: StorageKind;
