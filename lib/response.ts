@@ -47,6 +47,10 @@ export type Incident = {
   at: number;
   status: "Open" | "Assigned" | "Resolved";
   team?: string;
+  /** Private server-side reporter identifier; never returned in public snapshots. */
+  reporterId?: string;
+  photo?: { description: string; assessment: "Visual context only" | "Unavailable"; at: number };
+  review?: { outcome: "Corroborated" | "Unverified" | "Contradicted"; at: number; note: string; reviewerId?: string };
   /** Exact report position when the reporter shared device location. */
   lat?: number;
   lon?: number;
