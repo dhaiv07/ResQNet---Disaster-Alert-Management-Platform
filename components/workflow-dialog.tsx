@@ -15,6 +15,9 @@ import {
   type Move,
   type State,
 } from "../lib/response";
+import { incidentEvidence, requiresEvidenceReview, validReviewNote } from "../lib/incident-verification";
+import { assessDistrict, status as assessmentStatus, type Assessment } from "../app/anomaly/regional";
+import type { Model } from "../app/anomaly/inference";
 import { Badge, Place, dateTime } from "./shared";
 export type ReportPrefill = {
   title?: string;
@@ -137,8 +140,27 @@ export function WorkflowDialog({
           : null,
     );
 
+  const [reviewNote, setReviewNote] = useState("");
+  const [weatherEvidence, setWeatherEvidence] = useState<Assessment | null>(null);
+  const [weatherBusy, setWeatherBusy] = useState(false);
+  const [weatherError, setWeatherError] = useState("");
   const i = s.incidents.find((i) => i.id === m.id),
     rec = i ? recommendations(s).find((r) => r.incident.id === i.id) : null;
+  const needsReview = !!i && requiresEvidenceReview(i, mode);
+  const evidence = i ? incidentEvidence(i, s, now, mode === "demo") : [];
+  async function checkWeather() {
+    if (!i || weatherBusy) return;
+    setWeatherBusy(true); setWeatherError(""); setWeatherEvidence(null);
+    try {
+      const response = await fetch("/anomaly-model.json");
+      if (!response.ok) throw Error("Model unavailable");
+      const model = await response.json() as Model;
+      const districtModel = model.districts[i.district];
+      if (!districtModel) throw Error("District model unavailable");
+      setWeatherEvidence(await assessDistrict(i.district, districtModel));
+    } catch { setWeatherError("Weather assessment unavailable; this does not disprove the report."); }
+    finally { setWeatherBusy(false); }
+  }
   // Figures as they were when the editor opened, for the stale-write check.
   const [originalStock] = useState(s.stock);
   const record = originalStock.find((r) => r.district === d && r.good === g),
@@ -375,6 +397,25 @@ export function WorkflowDialog({
                 <b>{i.status}</b>
               </div>
             </div>
+            <section className="incident-evidence">
+              <h3>Multi-source incident verification</h3>
+              <p><b>{mode === "demo" ? "Exercise evidence only" : "Unverified · human review required"}</b></p>
+              <p>These checks provide context, not proof of an actual disaster. Missing evidence must not delay urgent contact with emergency services.</p>
+              {evidence.map(row => <div className="evidence-row" key={row.source}>
+                <strong>{row.source} · {row.status}</strong><p>{row.detail}</p>
+              </div>)}
+              {mode === "live" && ["Flood","Landslide","Snow"].includes(i.kind) && <div className="evidence-row">
+                <strong>Isolation Forest · weather context</strong>
+                <p>Latest completed day at district headquarters, not the exact incident location or time.</p>
+                <button className="small-btn" disabled={weatherBusy} onClick={() => void checkWeather()}>{weatherBusy ? "Assessing…" : "Check environmental anomaly"}</button>
+                {weatherError && <p role="status">{weatherError}</p>}
+                {weatherEvidence && <p role="status">{assessmentStatus({assessment:weatherEvidence}, now)} · score {weatherEvidence.score.toFixed(4)} · {weatherEvidence.date}. Neither result confirms or rules out a disaster.</p>}
+              </div>}
+              {needsReview && i.status === "Open" && rec?.choice && <label className="field">
+                <span>Review rationale (required for assignment)</span>
+                <textarea value={reviewNote} onChange={e => setReviewNote(e.target.value)} maxLength={600} placeholder="Describe evidence reviewed or urgency requiring precautionary response."/>
+              </label>}
+            </section>
             <div className="factor-head">
               <h3>Priority breakdown</h3>
               <b>{score(i, s)} / 100</b>
@@ -436,13 +477,14 @@ export function WorkflowDialog({
               {rec?.choice && (
                 <button
                   className="btn primary"
-                  disabled={working}
+                  disabled={working || (needsReview && !validReviewNote(reviewNote))}
                   onClick={() =>
                     save(
                       {
                         type: "assign",
                         incident: i.id,
                         team: rec.choice!.team.id,
+                        ...(needsReview ? { reviewNote: reviewNote.trim() } : {}),
                       },
                       "Team assignment recorded.",
                     )
