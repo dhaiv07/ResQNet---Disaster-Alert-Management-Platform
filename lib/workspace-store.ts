@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { roleFromAppMetadata } from "./review-policy";
 import { initial, type Mode, type State } from "./response";
 import { serverDatabaseConfigured, supabaseSecretKey, supabaseUrl } from "./supabase-config";
 import {
@@ -175,12 +176,12 @@ const supabaseStore: WorkspaceStore = {
   async authorize(request) {
     const token = request.headers.get("authorization")?.match(/^Bearer (\S+)$/i)?.[1];
     // Anyone may read either workspace; making changes requires signing in.
-    if (request.method === "GET" && !token) return { id: "anonymous", email: null };
+    if (request.method === "GET" && !token) return { id: "anonymous", email: null, role: "citizen" };
     if (!token) throw new WorkspaceAccessError(401, "Sign in with Google to make changes in this workspace.");
     const { data, error } = await database().auth.getUser(token);
     if (error && (!error.status || error.status >= 500)) throw error;
     if (error || !data.user) throw new WorkspaceAccessError(401, "Your session expired. Sign in again.");
-    return { id: data.user.id, email: data.user.email ?? null };
+    return { id: data.user.id, email: data.user.email ?? null, role: roleFromAppMetadata(data.user.app_metadata?.resqnet_role) };
   },
   async read(mode) {
     const table = database().from("workspaces");
@@ -271,7 +272,7 @@ const localStore: WorkspaceStore = {
         503,
         "Connect the Supabase database to use the live workspace on a deployed site.",
       );
-    return { id: "local", email: null };
+    return { id: "local", email: null, role: "citizen" };
   },
   async read(mode) {
     return locked(async () => {
